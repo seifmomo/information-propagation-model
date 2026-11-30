@@ -1,0 +1,6 @@
+scenario,beta,gamma,R0,peak_spreaders,peak_day,final_stiflers,final_reached_pct,outcome
+Baseline,0.4,0.1,4.0,4036.7030313206983,27.200000000000003,9421.828292627362,94.21828292627363,major outbreak
+Experiment A - Fake news (high virality),0.8,0.1,8.0,6151.89322239416,12.9,9925.68690617405,99.25686906174052,major outbreak
+Experiment B - Fact-checking (high stifling),0.4,0.5,0.8,10.0,0.0,49.30296776616252,0.4930296776616252,dies out (no outbreak)
+Experiment C - R0 = 0.5,0.1,0.2,0.5,10.0,0.0,19.9211375418754,0.199211375418754,dies out (no outbreak)
+Experiment C - R0 = 3.0,0.3,0.1,2.9999999999999996,3007.933674499294,38.400000000000006,8130.258187142556,81.30258187142556,major outbreak
