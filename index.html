@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Spread — How a Rumour Takes 10,000 Minds | Math 3 Project</title>
+  <meta name="description" content="An interactive, cartoon-hosted breakdown of our Math 3 project: tweak β and γ to run a 10,000-person outbreak, drag the R₀ dial, and see why information goes viral.">
+  <meta name="theme-color" content="#0C1E26">
+  <meta property="og:title" content="The Spread — How a Rumour Takes 10,000 Minds">
+  <meta property="og:description" content="Run the outbreak yourself. A live, cartoon-hosted interactive on the ISS / SIR model of information propagation.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://seifmomo.github.io/information-propagation-model/">
+  <meta property="og:site_name" content="The Spread — Math 3 Project">
+  <meta property="og:image" content="https://seifmomo.github.io/information-propagation-model/assets/img/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Spread — a cartoon host in a blue jacket with a megaphone stands in front of a yellow burst beside the title: How a rumour takes 10,000 minds.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The Spread — How a Rumour Takes 10,000 Minds">
+  <meta name="twitter:description" content="A live, cartoon-hosted interactive on how information propagates — from our Math 3 course project.">
+  <meta name="twitter:image" content="https://seifmomo.github.io/information-propagation-model/assets/img/og-card.png">
+  <link rel="canonical" href="https://seifmomo.github.io/information-propagation-model/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/space-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/img/guide-head.png" as="image" type="image/png">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/base.css?v=1">
+  <link rel="stylesheet" href="assets/css/guide.css?v=1">
+  <link rel="stylesheet" href="assets/css/hero.css?v=1">
+  <link rel="stylesheet" href="assets/css/cast.css?v=1">
+  <link rel="stylesheet" href="assets/css/lab.css?v=1">
+  <link rel="stylesheet" href="assets/css/threshold.css?v=1">
+  <link rel="stylesheet" href="assets/css/evidence.css?v=1">
+  <link rel="stylesheet" href="assets/css/math.css?v=1">
+  <link rel="stylesheet" href="assets/css/credits.css?v=1">
+  <link rel="stylesheet" href="assets/css/responsive.css?v=1">
+  <script src="assets/js/sim.js?v=1" defer></script>
+  <script src="assets/js/guide.js?v=1" defer></script>
+  <script src="assets/js/experiments.js?v=1" defer></script>
+  <script src="assets/js/lab.js?v=1" defer></script>
+  <script src="assets/js/main.js?v=1" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="page-progress" aria-hidden="true"><span id="pageProgress"></span></div>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="The Spread — back to top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="12" fill="#101820" stroke="#101820" stroke-width="4"/><circle cx="15" cy="24" r="4.5" fill="#FF5A36"/><path d="M 22 15 Q 30 24 22 33 M 28 10 Q 40 24 28 38" fill="none" stroke="#FFD65A" stroke-width="4" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-text"><strong>The Spread</strong><small>with Seif · Math 3</small></span>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Main navigation">
+        <a href="#cast" class="nav-link"><span>01</span>Cast</a>
+        <a href="#lab" class="nav-link"><span>02</span>Outbreak lab</a>
+        <a href="#threshold" class="nav-link"><span>03</span>Tipping point</a>
+        <a href="#evidence" class="nav-link"><span>04</span>Evidence</a>
+        <a href="#math" class="nav-link"><span>05</span>The math</a>
+        <a href="#credits" class="nav-link"><span>06</span>Credits</a>
+        <a class="btn btn-butter nav-report" href="report.pdf" target="_blank" rel="noopener">Read the report <span aria-hidden="true">↗</span></a>
+        <div class="nav-drawer-foot">
+          <p class="mono">Math 3 course project · Egyptian Chinese University · 2026</p>
+          <p>Hosted by Seif Eldin Mohamed</p>
+        </div>
+      </nav>
+
+      <div class="header-actions">
+        <span class="onair" aria-hidden="true"><i></i>On air</span>
+        <a class="btn btn-small btn-butter" href="report.pdf" target="_blank" rel="noopener">Read the report <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Open menu">
+        <span class="menu-label">Menu</span>
+        <span class="menu-bars" aria-hidden="true"><i></i><i></i></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="top" data-dock="">
+      <div class="hero-backdrop" aria-hidden="true">
+        <div class="hero-grid-lines"></div>
+        <div class="hero-glow"></div>
+        <div class="hero-rings"><i></i><i></i><i></i><i></i></div>
+        <div class="hero-halftone"></div>
+      </div>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="kicker"><span class="kicker-live"><i></i>Live</span> Math 3 course project · Egyptian Chinese University</p>
+          <h1 class="hero-title">
+            <span class="ht-line">One rumour.</span>
+            <span class="ht-line"><em class="ht-num">10,000</em> minds.</span>
+            <span class="ht-line ht-line--serif">Watch it <span class="scribble-word">spread.<svg class="scribble-svg" viewBox="0 0 320 26" preserveAspectRatio="none" aria-hidden="true"><path d="M6 15 C 68 4, 132 22, 196 11 S 288 8, 314 15" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg></span></span>
+          </h1>
+          <p class="hero-lede">A viral meme, a whisper, a fake headline — they all travel by the same three rules. I'm <strong>Seif</strong>, your host, and this is the math of how information takes over a crowd. Stick around: you can run the outbreak yourself.</p>
+          <div class="hero-actions">
+            <a class="btn btn-butter btn-big" href="#lab"><span class="btn-play" aria-hidden="true">▶</span> Run the outbreak</a>
+            <a class="btn btn-ghost-cream btn-big" href="#cast">Meet the cast <span aria-hidden="true">↓</span></a>
+          </div>
+          <dl class="hero-meta">
+            <div><dt>Population</dt><dd>10,000</dd></div>
+            <div><dt>Equations</dt><dd>Three</dd></div>
+            <div><dt>The decider</dt><dd>R<sub>0</sub> = β / γ</dd></div>
+          </dl>
+        </div>
+
+        <div class="hero-stage" id="heroStage">
+          <div class="stage-wrap">
+            <div class="stage-burst" aria-hidden="true"></div>
+            <div class="stage-dots" aria-hidden="true"></div>
+            <div class="stage-floor" aria-hidden="true"></div>
+
+            <div class="hero-tag" aria-hidden="true"><i></i>On air</div>
+            <div class="hero-chip hero-chip--beta" aria-hidden="true"><span>β</span> = 0.40</div>
+            <div class="hero-chip hero-chip--gamma" aria-hidden="true"><span>γ</span> = 0.10</div>
+
+            <div class="hero-badge-spin" aria-hidden="true">
+              <svg viewBox="0 0 130 130">
+                <defs><path id="circlePathHero" d="M 65,65 m -48,0 a 48,48 0 1,1 96,0 a 48,48 0 1,1 -96,0"/></defs>
+                <circle cx="65" cy="65" r="63" fill="#101820" stroke="#101820" stroke-width="4"/>
+                <circle cx="65" cy="65" r="34" fill="#FF5A36" stroke="#101820" stroke-width="4"/>
+                <path d="M 65 49 L 70 60 L 82 62 L 73 70 L 75 82 L 65 76 L 55 82 L 57 70 L 48 62 L 60 60 Z" fill="#FFF6E4"/>
+                <text class="badge-text"><textPath href="#circlePathHero" startOffset="0">HOW RUMOURS GO VIRAL · MATH 3 · EST. 2026 · </textPath></text>
+              </svg>
+            </div>
+
+            <div class="speech-bubble hero-bubble tail-br" id="heroBubble" role="status">
+              <span class="bubble-label">Seif · your host</span>
+              <span class="bubble-visual" aria-hidden="true"></span><span class="bubble-live sr-only"></span>
+            </div>
+
+            <div class="guide hero-guide" id="guideHero" data-pose="wave" data-guide-manual></div>
+            <p class="hero-poke" aria-hidden="true"><span class="poke-hand">☝</span> psst — click Seif</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-ticker" aria-hidden="true">
+        <div class="ticker-track">
+          <span class="ticker-group">
+            <b>10,000 minds</b><i>✦</i><b>10 initial spreaders</b><i>✦</i><b>60 days</b><i>✦</i><b>3 equations</b><i>✦</i><b>1 threshold</b><i>✦</i><b>R<sub>0</sub> = β / γ</b><i>✦</i><b>No rumours were harmed</b><i>✦</i>
+          </span>
+          <span class="ticker-group">
+            <b>10,000 minds</b><i>✦</i><b>10 initial spreaders</b><i>✦</i><b>60 days</b><i>✦</i><b>3 equations</b><i>✦</i><b>1 threshold</b><i>✦</i><b>R<sub>0</sub> = β / γ</b><i>✦</i><b>No rumours were harmed</b><i>✦</i>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 01 · CAST ================= -->
+    <section class="section cast" id="cast" data-dock="Three states. Every mind in the crowd is in exactly one of them.">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <div class="section-head-main">
+            <p class="eyebrow"><span class="eyebrow-num">01</span> Meet the cast</p>
+            <h2 class="section-title">Every mind is in <em>one of three states.</em></h2>
+          </div>
+          <p class="section-lede">Before the outbreak, meet the crowd. Every person in our 10,000-strong population sits in exactly one of these three groups — and the whole rumour is just people moving from one to the next.</p>
+        </header>
+
+        <div class="cast-grid">
+          <div class="cast-stage-wrap" data-reveal>
+            <div class="cast-stage" id="castStage">
+              <div class="cast-stage-top">
+                <span class="pill pill-dark"><i class="dot dot--butter"></i> Green room · live</span>
+                <span class="mono">One guest at a time</span>
+              </div>
+              <div class="cast-spot" aria-hidden="true"></div>
+              <div class="cast-halftone" aria-hidden="true"></div>
+              <div class="guide cast-guide" id="guideCast" data-pose="think" data-guide='{"bubble":"#castBubble","pose":"think"}'></div>
+              <div class="cast-nameplate" id="castNameplate" aria-hidden="false">
+                <span class="np-letter">S</span>
+                <span class="np-text"><b>Ignorant</b><small>Hasn't heard it yet</small></span>
+                <span class="np-count"><b>9,990</b><small>at day zero</small></span>
+              </div>
+            </div>
+            <div class="speech-bubble bubble-cream tail-br cast-bubble" id="castBubble" role="status">
+              <span class="bubble-visual" aria-hidden="true"></span><span class="bubble-live sr-only"></span>
+            </div>
+          </div>
+
+          <div class="cast-cards" role="tablist" aria-label="The three states">
+            <button class="cast-card cast-card--s is-active" type="button" role="tab" id="castTabS" aria-selected="true" aria-controls="castStage" data-cast="s">
+              <span class="cast-letter" aria-hidden="true">S</span>
+              <span class="cast-body">
+                <span class="cast-kicker">State 00 · Blue</span>
+                <span class="cast-name">Ignorant</span>
+                <span class="cast-desc">Hasn't heard the rumour yet. Nothing personal — 9,990 of 10,000 minds start here.</span>
+                <span class="cast-foot"><b>9,990</b> at day zero</span>
+              </span>
+              <span class="cast-arrow" aria-hidden="true">→</span>
+            </button>
+            <button class="cast-card cast-card--i" type="button" role="tab" id="castTabI" aria-selected="false" aria-controls="castStage" data-cast="i" tabindex="-1">
+              <span class="cast-letter" aria-hidden="true">I</span>
+              <span class="cast-body">
+                <span class="cast-kicker">State 01 · Orange</span>
+                <span class="cast-name">Spreader</span>
+                <span class="cast-desc">Knows it and can't stop sharing. Each spreader creates β × S/N new spreaders per day.</span>
+                <span class="cast-foot"><b>10</b> at day zero → peaks at <b>4,037</b></span>
+              </span>
+              <span class="cast-arrow" aria-hidden="true">→</span>
+            </button>
+            <button class="cast-card cast-card--r" type="button" role="tab" id="castTabR" aria-selected="false" aria-controls="castStage" data-cast="r" tabindex="-1">
+              <span class="cast-letter" aria-hidden="true">R</span>
+              <span class="cast-body">
+                <span class="cast-kicker">State 02 · Mint</span>
+                <span class="cast-name">Stifler</span>
+                <span class="cast-desc">Still knows it, just stopped sharing. Spreaders retire here at rate γ; at γ = 0.1 that takes 10 days on average.</span>
+                <span class="cast-foot"><b>0</b> at day zero → <b>94%</b> reached by day 60</span>
+              </span>
+              <span class="cast-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="state-line" data-reveal>
+          <div class="flow-node flow-node--s">
+            <span class="flow-letter">S</span>
+            <span class="flow-text"><b>Ignorant</b><small>Hasn't heard it yet</small></span>
+          </div>
+          <div class="flow-link" aria-hidden="true">
+            <span class="flow-label">catches the rumour · βSI/N</span>
+            <span class="flow-track"><i></i></span>
+          </div>
+          <div class="flow-node flow-node--i">
+            <span class="flow-letter">I</span>
+            <span class="flow-text"><b>Spreader</b><small>Sharing right now</small></span>
+          </div>
+          <div class="flow-link" aria-hidden="true">
+            <span class="flow-label">loses interest · γI</span>
+            <span class="flow-track"><i></i></span>
+          </div>
+          <div class="flow-node flow-node--r">
+            <span class="flow-letter">R</span>
+            <span class="flow-text"><b>Stifler</b><small>Knows it, moved on</small></span>
+          </div>
+          <div class="flow-eq"><small class="mono">Nobody leaves</small><b>S + I + R = N = 10,000</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 02 · LAB ================= -->
+    <section class="section lab" id="lab" data-dock="My favourite part. Change the dials, drop a fact-check — I'll react live.">
+      <div class="container">
+        <header class="section-head section-head--light" data-reveal>
+          <div class="section-head-main">
+            <p class="eyebrow eyebrow--light"><span class="eyebrow-num">02</span> Outbreak lab</p>
+            <h2 class="section-title">You're in the <em>control room</em> now.</h2>
+          </div>
+          <p class="section-lede">Ten thousand dots. Ten glowing seeds. Turn the spread rate up, shorten everyone's attention span, or slap a fact-check on a live outbreak. I'll call it like I see it.</p>
+        </header>
+
+        <div class="lab-grid">
+          <div class="lab-arena" data-reveal>
+            <div class="arena-top">
+              <div class="arena-status"><span class="live-dot" id="labLiveDot"></span><span class="mono" id="labStatus">READY</span></div>
+              <div class="arena-day"><span class="mono">DAY</span><strong id="labDay">00.0</strong><span class="mono">/ 60</span></div>
+              <div class="outcome-badge" id="labOutcome" data-outcome="ready">Awaiting signal</div>
+            </div>
+            <div class="arena-canvas-wrap">
+              <canvas id="labCanvas" role="img" aria-label="A field of 10,000 dots: blue for Ignorant, orange for Spreaders, mint for Stiflers."></canvas>
+              <div class="arena-legend" aria-hidden="true">
+                <span><i class="lg lg-s"></i>Ignorant</span>
+                <span><i class="lg lg-i"></i>Spreader</span>
+                <span><i class="lg lg-r"></i>Stifler</span>
+              </div>
+              <div class="arena-treatment" id="labTreatment" hidden>
+                <span class="fc-check">✓</span>
+                <span><b>Fact-check in effect</b><small id="labTreatmentText">γ raised mid-run</small></span>
+              </div>
+              <div class="arena-prompt" id="labArenaPrompt">
+                <span class="prompt-dot"></span>
+                <span><b>10 orange seeds are waiting</b><small>Press <em>Run</em> and watch the spark catch</small></span>
+              </div>
+            </div>
+            <div class="arena-foot"><span class="mono">1 dot = 1 mind</span><span class="mono">Closed population · N = 10,000</span></div>
+          </div>
+
+          <aside class="lab-guide">
+            <div class="lab-guide-top">
+              <span class="pill pill-butter">Your host</span>
+              <div class="r0-live"><span class="mono">R<sub>0</sub> = β / γ</span><strong id="labR0">4.00</strong><span class="r0-flag" id="labR0Flag">Goes viral</span></div>
+            </div>
+            <div class="speech-bubble bubble-cream tail-bl lab-bubble" id="labBubble" role="status">
+              <span class="bubble-visual" aria-hidden="true"></span><span class="bubble-live sr-only"></span>
+            </div>
+            <div class="lab-stage-burst" aria-hidden="true"></div>
+            <div class="guide lab-guide-char" id="guideLab" data-pose="idle" data-guide='{"bubble":"#labBubble","pose":"idle"}'></div>
+          </aside>
+
+          <div class="lab-controls">
+            <div class="controls-head"><h3>Direct the outbreak</h3><span class="mono">Changing a dial restarts the run</span></div>
+            <div class="preset-row" role="group" aria-label="Scenario presets">
+              <button class="preset is-active" type="button" data-preset="baseline" data-beta="0.4" data-gamma="0.1">Baseline</button>
+              <button class="preset" type="button" data-preset="fakenews" data-beta="0.8" data-gamma="0.1">Fake news</button>
+              <button class="preset" type="button" data-preset="factcheck" data-beta="0.4" data-gamma="0.5">Fact-check</button>
+              <button class="preset" type="button" data-preset="dieout" data-beta="0.1" data-gamma="0.2">Fizzle</button>
+              <button class="preset" type="button" data-preset="viral" data-beta="0.3" data-gamma="0.1">Slow viral</button>
+            </div>
+
+            <div class="dial">
+              <label for="betaRange">Spread rate <span class="dial-value"><b id="betaVal">0.40</b> β</span></label>
+              <input type="range" id="betaRange" min="0.05" max="1" step="0.05" value="0.4" aria-describedby="betaHint">
+              <div class="dial-scale" id="betaHint"><span>0.05 · shy</span><span>1.00 · relentless</span></div>
+            </div>
+            <div class="dial">
+              <label for="gammaRange">Stifling rate <span class="dial-value"><b id="gammaVal">0.10</b> γ</span></label>
+              <input type="range" id="gammaRange" min="0.05" max="0.8" step="0.05" value="0.1" aria-describedby="gammaHint">
+              <div class="dial-scale" id="gammaHint"><span>0.05 · long attention</span><span>0.80 · short attention</span></div>
+            </div>
+
+            <div class="control-actions">
+              <button class="btn btn-butter btn-run" id="labRun" type="button"><span class="run-icon" id="labRunIcon" aria-hidden="true">▶</span> <span id="labRunLabel">Run</span></button>
+              <button class="btn btn-ghost-cream btn-reset" id="labReset" type="button" title="Reset the simulation to day zero"><span aria-hidden="true">↺</span> Reset</button>
+              <div class="speed-group" role="group" aria-label="Simulation speed">
+                <button type="button" data-speed="1">1×</button>
+                <button type="button" data-speed="2" class="is-active">2×</button>
+                <button type="button" data-speed="4">4×</button>
+              </div>
+            </div>
+
+            <button class="factcheck-btn" id="labFactCheck" type="button">
+              <span class="fc-icon" aria-hidden="true">✓</span>
+              <span class="fc-text"><b>Drop a fact-check</b><small>Raises γ by 0.40 mid-run — timing matters</small></span>
+              <span class="fc-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <div class="lab-readout">
+            <div class="stat-tiles">
+              <div class="stat-tile tile-s"><span class="stat-label"><i></i>Ignorant · S</span><strong id="labS">9,990</strong><small id="labSPct">99.9% of minds</small></div>
+              <div class="stat-tile tile-i"><span class="stat-label"><i></i>Spreaders · I</span><strong id="labI">10</strong><small id="labIPct">0.1% of minds</small></div>
+              <div class="stat-tile tile-r"><span class="stat-label"><i></i>Stiflers · R</span><strong id="labR">0</strong><small id="labRPct">0.0% reached</small></div>
+            </div>
+            <div class="live-chart-wrap">
+              <div class="chart-head"><span class="mono">Live curves · people vs day</span><span class="chart-legend" aria-hidden="true"><i class="cl-s"></i>S <i class="cl-i"></i>I <i class="cl-r"></i>R</span></div>
+              <svg id="labChart" class="line-chart" viewBox="0 0 720 230" role="img" aria-label="Live chart of Ignorant, Spreaders and Stiflers over 60 days."></svg>
+            </div>
+          </div>
+        </div>
+
+        <p class="lab-footnote" data-reveal>The page solves the report's ODEs live with RK4 (step 0.01 day). A fact-check raises γ, not β — it shortens how long people keep sharing. <a href="#evidence">Prefer the polished runs? Jump to the evidence ↓</a></p>
+      </div>
+    </section>
+
+    <!-- ================= 03 · THRESHOLD ================= -->
+    <section class="section threshold" id="threshold" data-dock="Below R₀ = 1 the chain fizzles. Above it, hold on to your megaphone.">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <div class="section-head-main">
+            <p class="eyebrow"><span class="eyebrow-num">03</span> The tipping point</p>
+            <h2 class="section-title">One number decides <em>if it spreads.</em></h2>
+          </div>
+          <p class="section-lede">R<sub>0</sub> = β / γ is the average number of new spreaders one spreader creates before losing interest. Turn the dial across 1 and watch a rumour turn into a statistic.</p>
+        </header>
+
+        <div class="threshold-grid">
+          <div class="threshold-board" data-reveal>
+            <div class="board-top">
+              <span class="pill pill-ink"><i class="dot dot--orange"></i> The R<sub>0</sub> dial</span>
+              <span class="mono">γ fixed at 0.10 · β = R<sub>0</sub> × γ</span>
+            </div>
+            <div class="dial-wrap">
+              <div class="r0-dial" id="r0Dial">
+                <svg id="r0DialSvg" viewBox="0 0 320 320" aria-hidden="true"></svg>
+                <div class="dial-readout">
+                  <span class="mono">R<sub>0</sub> = β / γ</span>
+                  <strong id="thresholdValue">2.50</strong>
+                  <span class="dial-verdict" id="thresholdVerdict">Goes viral</span>
+                </div>
+              </div>
+              <div class="board-stats">
+                <div class="bstat">
+                  <span class="mono">Eventual reach</span>
+                  <strong id="thresholdReach">89.3%</strong>
+                  <small>of 10,000 people · from x = 1 − e<sup>−R₀x</sup></small>
+                </div>
+                <div class="bstat">
+                  <span class="mono">Peak spreaders · first year</span>
+                  <strong id="thresholdPeak">23.4%</strong>
+                  <small id="thresholdPeakSub">2,338 sharing at day 49</small>
+                </div>
+                <div class="bstat bstat--range">
+                  <label for="r0Range" class="mono">Drag R<sub>0</sub> from 0.2 to 5.0</label>
+                  <div class="range-row">
+                    <input type="range" id="r0Range" min="0.2" max="5" step="0.05" value="2.5">
+                    <span class="range-val" id="r0RangeVal">2.50</span>
+                  </div>
+                  <div class="range-ends mono"><span>0.2 · fizzles</span><span>1.0</span><span>5.0 · explodes</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="threshold-chart-wrap">
+              <div class="chart-head"><span class="mono">The threshold · final reach vs R<sub>0</sub></span><span class="mono chart-hint">Drag the chart too ↔</span></div>
+              <div class="threshold-chart" id="thresholdChartWrap">
+                <svg id="thresholdChart" viewBox="0 0 720 260" role="img" aria-label="Final reach stays near zero below R zero equals one and rises sharply above it."></svg>
+              </div>
+            </div>
+
+            <div class="threshold-chips" role="group" aria-label="Preset R zero values">
+              <button type="button" data-r0="0.5"><b>0.5</b> fizzle</button>
+              <button type="button" data-r0="0.95"><b>0.95</b> knife-edge</button>
+              <button type="button" data-r0="1.05"><b>1.05</b> tips over</button>
+              <button type="button" data-r0="3"><b>3.0</b> viral</button>
+              <button type="button" data-r0="4"><b>4.0</b> baseline</button>
+            </div>
+          </div>
+
+          <aside class="threshold-side" data-reveal>
+            <div class="threshold-stage-wrap">
+              <div class="threshold-stage">
+                <div class="threshold-sun" aria-hidden="true"></div>
+                <div class="threshold-stage-dots" aria-hidden="true"></div>
+                <div class="guide threshold-guide" id="guideThreshold" data-pose="point" data-guide='{"bubble":"#thresholdBubble","pose":"point"}'></div>
+              </div>
+              <div class="speech-bubble bubble-cream tail-bl threshold-bubble" id="thresholdBubble" role="status">
+                <span class="bubble-visual" aria-hidden="true"></span><span class="bubble-live sr-only"></span>
+              </div>
+            </div>
+            <div class="threshold-note">
+              <h3>Why the jump at 1?</h3>
+              <p>Each spreader creates on average R<sub>0</sub> new spreaders before losing interest. Below 1 the chain shrinks and fizzles. Above 1, each generation replaces itself and grows.</p>
+              <p class="threshold-fine">With only 10 seeds, a sub-critical rumour can still reach a few people before dying out — the threshold is about <em>sustained</em> spread. At exactly 1, the outbreak is balanced on a knife-edge.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 04 · EVIDENCE ================= -->
+    <section class="section evidence" id="evidence" data-dock="Five runs, zero hand-waving. Flip through the channels — I'll give you the verdict.">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <div class="section-head-main">
+            <p class="eyebrow"><span class="eyebrow-num">04</span> The evidence</p>
+            <h2 class="section-title">Five runs. <em>One pattern.</em></h2>
+          </div>
+          <p class="section-lede">Here are the report's scenarios, replayed live from the same equations. Flip channels like it's opening night — every number below is computed in your browser.</p>
+        </header>
+
+        <div class="channel-tabs" role="tablist" aria-label="Experiment replays">
+          <button class="channel-tab is-active" type="button" role="tab" aria-selected="true" data-channel="baseline"><span class="ch-num">CH 01</span><span class="ch-name">Baseline</span><span class="ch-sub">R<sub>0</sub> = 4.0</span></button>
+          <button class="channel-tab" type="button" role="tab" aria-selected="false" data-channel="fakenews" tabindex="-1"><span class="ch-num">CH 02</span><span class="ch-name">Fake news</span><span class="ch-sub">R<sub>0</sub> = 8.0</span></button>
+          <button class="channel-tab" type="button" role="tab" aria-selected="false" data-channel="factcheck" tabindex="-1"><span class="ch-num">CH 03</span><span class="ch-name">Fact-check</span><span class="ch-sub">R<sub>0</sub> = 0.8</span></button>
+          <button class="channel-tab" type="button" role="tab" aria-selected="false" data-channel="dieout" tabindex="-1"><span class="ch-num">CH 04</span><span class="ch-name">R<sub>0</sub> = 0.5</span><span class="ch-sub">Dies out</span></button>
+          <button class="channel-tab" type="button" role="tab" aria-selected="false" data-channel="viral" tabindex="-1"><span class="ch-num">CH 05</span><span class="ch-name">R<sub>0</sub> = 3.0</span><span class="ch-sub">Goes viral</span></button>
+        </div>
+
+        <div class="evidence-grid">
+          <div class="tv" data-reveal>
+            <div class="tv-frame">
+              <div class="tv-top">
+                <span class="tv-brand"><i></i>SPREAD-TV</span>
+                <span class="tv-ch" id="tvChannel">CH 01 · BASELINE</span>
+                <span class="tv-params" id="tvParams">β 0.40 · γ 0.10 · R₀ 4.00</span>
+              </div>
+              <div class="tv-screen">
+                <svg id="tvChart" class="line-chart" viewBox="0 0 760 360" role="img" aria-label="Experiment chart: Ignorant, Spreaders and Stiflers over 60 days."></svg>
+                <div class="tv-day"><span class="mono">DAY</span><b id="tvDay">60.0</b></div>
+              </div>
+            </div>
+            <div class="tv-under">
+              <div class="tv-scrub">
+                <span class="mono">Replay</span>
+                <div class="tv-track" aria-hidden="true"><span id="tvTrackFill"></span><i id="tvPlayhead"></i></div>
+                <span class="mono tv-day-small" id="tvDaySmall">60.0 d</span>
+              </div>
+              <button class="btn btn-small btn-ink" id="tvReplay" type="button"><span aria-hidden="true">↻</span> Replay run</button>
+            </div>
+          </div>
+
+          <aside class="evidence-side" data-reveal>
+            <div class="evidence-guide-stage-wrap">
+              <div class="evidence-guide-stage">
+                <div class="evidence-blob" aria-hidden="true"></div>
+                <div class="guide evidence-guide" id="guideEvidence" data-pose="point" data-guide='{"bubble":"#evidenceBubble","pose":"point"}'></div>
+              </div>
+              <div class="speech-bubble bubble-cream tail-bl evidence-bubble" id="evidenceBubble" role="status">
+                <span class="bubble-visual" aria-hidden="true"></span><span class="bubble-live sr-only"></span>
+              </div>
+            </div>
+            <div class="evidence-stats">
+              <div class="ev-stat"><span class="mono">Peak spreaders</span><strong id="evPeak">4,037</strong><small id="evPeakSub">40.4% at once</small></div>
+              <div class="ev-stat"><span class="mono">Peak day</span><strong id="evPeakDay">27.2</strong><small>of 60 days</small></div>
+              <div class="ev-stat ev-stat--accent"><span class="mono">Reached by day 60</span><strong id="evReach">94.2%</strong><small id="evReachSub">9,422 people</small></div>
+            </div>
+            <div class="ev-verdict-row">
+              <span class="outcome-badge" id="evOutcome" data-outcome="major">Major outbreak</span>
+              <span class="ev-name" id="evName">Baseline · β 0.40 · γ 0.10</span>
+            </div>
+          </aside>
+        </div>
+
+        <div class="scoreboard" data-reveal>
+          <div class="scoreboard-head">
+            <h3>The score sheet</h3>
+            <span class="mono">Click a row to replay it on the monitor ↑</span>
+          </div>
+          <div class="table-scroll">
+            <table class="score-table">
+              <caption class="sr-only">Summary of all five simulation runs over 60 days</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Ch</th>
+                  <th scope="col">Scenario</th>
+                  <th scope="col">β</th>
+                  <th scope="col">γ</th>
+                  <th scope="col">R<sub>0</sub></th>
+                  <th scope="col">Peak spreaders</th>
+                  <th scope="col">Peak day</th>
+                  <th scope="col">Reached by day 60</th>
+                  <th scope="col">Outcome</th>
+                </tr>
+              </thead>
+              <tbody id="scoreBody"></tbody>
+            </table>
+          </div>
+          <p class="score-note">“Reached” = cumulative number of people who have moved into the stifler group by day 60. Still-growing runs keep climbing after day 60 — R<sub>0</sub> = 3 reaches 94.1% after a full year.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 05 · MATH ================= -->
+    <section class="section math" id="math" data-dock="Three equations. That is the whole show — everything else is just turning the dials.">
+      <div class="container">
+        <header class="section-head section-head--light" data-reveal>
+          <div class="section-head-main">
+            <p class="eyebrow eyebrow--light"><span class="eyebrow-num">05</span> The math</p>
+            <h2 class="section-title">Three equations <em>run the whole show.</em></h2>
+          </div>
+          <p class="section-lede">No hidden machinery: this is the entire model. Tap a line and I'll walk you through what it does — then see how we solved and checked it in Python.</p>
+        </header>
+
+        <div class="math-grid">
+          <div class="equation-sheet" data-reveal>
+            <div class="sheet-head"><span class="mono">The model · ISS / SIR</span><span class="mono">N = S + I + R = 10,000</span></div>
+            <div class="eq-list" role="tablist" aria-label="Equations of the model">
+              <button class="eq-row eq-row--s is-active" type="button" role="tab" aria-selected="true" data-eq="s" id="eqTabS" aria-controls="mathTermCard">
+                <span class="eq-badge" aria-hidden="true">S</span>
+                <span class="eq-formula">
+                  <span class="frac"><span class="num">dS</span><span class="den">dt</span></span>
+                  <span class="eq-op">=</span>
+                  <span class="eq-op">−</span><span class="sym sym-beta">β</span>
+                  <span class="frac"><span class="num"><span class="sym sym-s">S</span><span class="sym sym-i">I</span></span><span class="den">N</span></span>
+                </span>
+                <span class="eq-tag">Ignorant</span>
+              </button>
+              <button class="eq-row eq-row--i" type="button" role="tab" aria-selected="false" data-eq="i" id="eqTabI" aria-controls="mathTermCard" tabindex="-1">
+                <span class="eq-badge" aria-hidden="true">I</span>
+                <span class="eq-formula">
+                  <span class="frac"><span class="num">dI</span><span class="den">dt</span></span>
+                  <span class="eq-op">=</span>
+                  <span class="sym sym-beta">β</span>
+                  <span class="frac"><span class="num"><span class="sym sym-s">S</span><span class="sym sym-i">I</span></span><span class="den">N</span></span>
+                  <span class="eq-op">−</span><span class="sym sym-gamma">γ</span><span class="sym sym-i">I</span>
+                </span>
+                <span class="eq-tag">Spreader</span>
+              </button>
+              <button class="eq-row eq-row--r" type="button" role="tab" aria-selected="false" data-eq="r" id="eqTabR" aria-controls="mathTermCard" tabindex="-1">
+                <span class="eq-badge" aria-hidden="true">R</span>
+                <span class="eq-formula">
+                  <span class="frac"><span class="num">dR</span><span class="den">dt</span></span>
+                  <span class="eq-op">=</span>
+                  <span class="sym sym-gamma">γ</span><span class="sym sym-i">I</span>
+                </span>
+                <span class="eq-tag">Stifler</span>
+              </button>
+            </div>
+
+            <div class="eq-legend">
+              <div><span class="leg-key leg-beta">β</span><span><b>Spread rate</b><small>How effectively a spreader creates new spreaders.</small></span></div>
+              <div><span class="leg-key leg-gamma">γ</span><span><b>Stifling rate</b><small>How fast a spreader loses interest; sharing spell = 1/γ days.</small></span></div>
+              <div><span class="leg-key leg-r0">R<sub>0</sub></span><span><b>Reproduction number</b><small>R<sub>0</sub> = β / γ — the number that decides.</small></span></div>
+            </div>
+
+            <div class="final-size-strip">
+              <span class="mono">Final-size equation</span>
+              <span class="fs-formula"><i>x</i> = 1 − <i>e</i><sup>−R<sub>0</sub><i>x</i></sup></span>
+              <span class="mono fs-note">R<sub>0</sub> = 4 → <i>x</i> ≈ 0.980</span>
+            </div>
+          </div>
+
+          <aside class="math-side" data-reveal>
+            <div class="math-stage-wrap">
+              <div class="math-stage">
+                <div class="math-stage-grid" aria-hidden="true"></div>
+                <div class="guide math-guide" id="guideMath" data-pose="think" data-guide='{"bubble":"#mathBubble","pose":"think"}'></div>
+              </div>
+              <div class="speech-bubble bubble-cream tail-bl math-bubble" id="mathBubble" role="status">
+                <span class="bubble-visual" aria-hidden="true"></span><span class="bubble-live sr-only"></span>
+              </div>
+            </div>
+            <div class="math-term-card" id="mathTermCard" role="tabpanel" aria-live="polite">
+              <span class="mono" id="mathTermKicker">S · Ignorant</span>
+              <h3 id="mathTermTitle">The fuel that drains away</h3>
+              <p id="mathTermBody">New spreaders appear whenever a Spreader meets an Ignorant person. The rate β·S·I/N scales with both groups, and every conversion leaves S — so this curve only falls.</p>
+            </div>
+          </aside>
+        </div>
+
+        <div class="steps">
+          <article class="step-card" data-reveal>
+            <span class="step-num">Step 01</span>
+            <h3>Write the rules</h3>
+            <p>Three coupled, nonlinear ODEs. The population is fixed at N = 10,000 and the outbreak starts with 10 spreaders. There is no tidy closed form for I(t), so we solve it numerically.</p>
+            <div class="step-chips"><span>S(0) = 9,990</span><span>I(0) = 10</span><span>R(0) = 0</span><span>60 days</span></div>
+          </article>
+
+          <article class="step-card step-card--code" data-reveal>
+            <div class="code-head"><span class="step-num">Step 02</span><h3>Solve it with SciPy</h3><button class="copy-btn" id="copyCode" type="button">Copy code</button></div>
+            <pre class="code-block" tabindex="0" aria-label="Python code that defines and solves the model"><code><span class="c-kw">def</span> <span class="c-fn">info_model</span>(y, t, beta, gamma):
+    S, I, R = y
+    N = S + I + R
+    new = beta * S * I / N
+    <span class="c-kw">return</span> [-new, new - gamma * I, gamma * I]
+
+t = np.linspace(<span class="c-num">0</span>, <span class="c-num">60</span>, <span class="c-num">601</span>)
+sol = odeint(info_model, [<span class="c-num">9990</span>, <span class="c-num">10</span>, <span class="c-num">0</span>], t,
+             args=(<span class="c-num">0.4</span>, <span class="c-num">0.1</span>))</code></pre>
+            <p class="code-note"><code>odeint</code> runs LSODA, switching automatically between Adams and BDF. The lab on this page uses RK4 on the same equations.</p>
+          </article>
+
+          <article class="step-card" data-reveal>
+            <span class="step-num">Step 03</span>
+            <h3>Check it twice</h3>
+            <ul class="check-list">
+              <li><span class="check" aria-hidden="true">✓</span><span><b>Grid refinement.</b> Refining 601 → 6,001 time points moves the curves by less than 0.0001 people.</span></li>
+              <li><span class="check" aria-hidden="true">✓</span><span><b>Final-size check.</b> A year-long run for R<sub>0</sub> = 4 reaches 98.02%; solving x = 1 − e<sup>−4x</sup> gives x ≈ 0.980.</span></li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="limits" data-reveal>
+          <span class="limits-label">The fine print</span>
+          <span class="limit-chip">Perfectly mixed crowd</span>
+          <span class="limit-chip">Constant β and γ</span>
+          <span class="limit-chip">No re-sharing by stiflers</span>
+          <span class="limit-chip">Deterministic · no luck</span>
+          <span class="limits-note">It captures the shape of an outbreak, not the fate of one specific post.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 06 · CREDITS ================= -->
+    <section class="section credits" id="credits" data-dock="">
+      <div class="confetti-sky" id="creditsConfetti" aria-hidden="true"></div>
+      <div class="container">
+        <header class="section-head section-head--light" data-reveal>
+          <div class="section-head-main">
+            <p class="eyebrow eyebrow--light"><span class="eyebrow-num">06</span> Credits</p>
+            <h2 class="section-title">That's a wrap. <em>Go check before you share.</em></h2>
+          </div>
+          <p class="section-lede">A rumour only travels as far as we carry it. Thanks for spending a few minutes with our model — here's who made it, and where to read the full story.</p>
+        </header>
+
+        <div class="credits-grid">
+          <div class="playbill" data-reveal>
+            <div class="playbill-top"><span class="mono">Egyptian Chinese University · Math 3</span><span class="mono">2026</span></div>
+            <h3 class="playbill-title">The Spread</h3>
+            <p class="playbill-sub">An interactive course project on how information propagates</p>
+            <dl class="credit-list">
+              <div><dt>Host &amp; author</dt><dd>Seif Eldin Mohamed <span>692501076</span></dd></div>
+              <div><dt>Instructor</dt><dd>Dr. Marwa</dd></div>
+              <div><dt>Model &amp; report</dt><dd>Python · SciPy · NumPy · Matplotlib</dd></div>
+              <div><dt>Website</dt><dd>Hand-built HTML, CSS &amp; vanilla JS</dd></div>
+            </dl>
+            <div class="credit-actions">
+              <a class="btn btn-ink btn-big" href="report.pdf" target="_blank" rel="noopener">Read the full report <span aria-hidden="true">↗</span></a>
+              <a class="btn btn-ghost-ink btn-big" href="https://github.com/seifmomo/information-propagation-model" target="_blank" rel="noopener">Browse the source <span aria-hidden="true">↗</span></a>
+            </div>
+            <p class="playbill-fine"><code>report.pdf</code> · <code>info_propagation.py</code> · re-run everything with <code>python info_propagation.py</code></p>
+          </div>
+
+          <div class="credits-stage" data-reveal>
+            <div class="credits-sun" aria-hidden="true"></div>
+            <div class="credits-dots" aria-hidden="true"></div>
+            <div class="speech-bubble bubble-cream tail-br credits-bubble" id="creditsBubble" role="status">
+              <span class="bubble-visual" aria-hidden="true"></span><span class="bubble-live sr-only"></span>
+            </div>
+            <div class="guide credits-guide" id="guideCredits" data-pose="wave" data-guide-manual></div>
+            <p class="credits-sign"><span class="mono">Your host</span> Seif — mathematician, rumour-watcher, clickable cartoon</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="site-footer">
+        <div class="container footer-inner">
+          <span>© 2026 Seif Eldin Mohamed · Egyptian Chinese University</span>
+          <span class="footer-mid">No rumours were harmed in the making of this site.</span>
+          <a href="#top">Back to top ↑</a>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- ================= FLOATING GUIDE COMMENTARY ================= -->
+  <div class="guide-dock" id="guideDock" data-visible="false" data-open="true">
+    <button class="dock-avatar" id="dockAvatar" type="button" aria-label="Seif's commentary — tap to toggle" aria-expanded="true">
+      <img src="assets/img/guide-head.png" alt="" width="801" height="1035">
+      <span class="dock-ping" aria-hidden="true"></span>
+    </button>
+    <div class="dock-bubble" id="dockBubble" aria-live="polite">
+      <span id="dockText"></span>
+      <button class="dock-close" id="dockClose" type="button" aria-label="Hide Seif's commentary">×</button>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript-note">The interactive lab, dial and experiment channels need JavaScript. The full project story, report and source are still available on this page and in <a href="report.pdf">report.pdf</a>.</div>
+  </noscript>
+</body>
+</html>

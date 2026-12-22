@@ -12,6 +12,29 @@ news — spreads through a population. The population is divided into three grou
 The model is mathematically the classic SIR epidemic model, reinterpreted for
 information spread (the Ignorant–Spreader–Stifler model).
 
+## The Spread — interactive website
+
+**Live site:** <https://seifmomo.github.io/information-propagation-model/>
+
+`index.html` is a no-build, cartoon-hosted walkthrough of the project, driven by
+vanilla CSS and JavaScript:
+
+- **Meet the cast** — click through the Ignorant, Spreader, and Stifler puppets.
+- **Outbreak lab** — tune $\beta$ and $\gamma$, run the 10,000-person outbreak,
+  drop a mid-run fact-check, or try a preset scenario.
+- **Tipping point** — drag $R_0$ and watch the outbreak switch at $R_0 = 1$.
+- **Evidence** — replay the five scenarios on a TV monitor and compare the score sheet.
+- **The math** — step through the three equations, the Euler update, and the code.
+- **Credits** — author, instructor, and links to the report and source.
+
+To preview it locally, serve the project root with any static server (the lab
+uses canvas and the page loads local fonts, so `file://` is not recommended):
+
+```bash
+python -m http.server 8000
+# open http://localhost:8000/
+```
+
 ## Quick start
 
 ```bash
@@ -69,6 +92,9 @@ embedded equations at its own default size.
 | `figures/threshold_bonus.png` | Bonus: outbreak threshold at $R_0 = 1$ |
 | `data/summary.csv` | Peak spreaders, peak day, and reach for every run |
 | `requirements.txt` | NumPy, SciPy, Matplotlib, python-docx |
+| `index.html` | Interactive website ("The Spread") |
+| `assets/` | Website CSS, JavaScript, local fonts, images, and favicon |
+| `.nojekyll` | Tells GitHub Pages to serve the files verbatim |
 
 ## The model
 

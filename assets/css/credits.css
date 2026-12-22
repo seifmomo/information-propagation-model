@@ -1,0 +1,143 @@
+/* ==========================================================================
+   THE SPREAD — 06 · Credits (the wrap party)
+   ========================================================================== */
+
+.credits {
+  position: relative;
+  background-color: var(--butter);
+  background-image: radial-gradient(rgba(16, 24, 32, .07) 1.3px, transparent 1.4px);
+  background-size: 20px 20px;
+  color: var(--ink);
+  padding-bottom: 0;
+  overflow: hidden;
+}
+.credits .section-title { color: var(--ink); }
+.credits .section-title em { color: var(--orange-dark); }
+.credits .section-lede { color: rgba(16, 24, 32, .76); }
+.credits .eyebrow { color: var(--ink); }
+.credits .eyebrow-num { background: var(--ink); color: var(--butter); }
+
+.confetti-sky { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.confetti-piece {
+  position: absolute; top: -40px; display: block;
+  width: 12px; height: 8px; border-radius: 2px;
+  border: 2px solid var(--ink); opacity: .9;
+  animation: confettiFall var(--dur, 9s) linear var(--delay, 0s) infinite;
+  animation-play-state: paused;
+}
+.credits.is-party .confetti-piece { animation-play-state: running; }
+.confetti-piece.round { border-radius: 50%; width: 10px; height: 10px; }
+.confetti-piece.strip { width: 7px; height: 16px; border-radius: 3px; }
+@keyframes confettiFall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  8% { opacity: .92; }
+  100% { transform: translate3d(var(--drift, 30px), 1240px, 0) rotate(var(--spin, 620deg)); opacity: .9; }
+}
+.credits > .container { position: relative; z-index: 2; }
+
+.credits-grid {
+  display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+  gap: 30px; align-items: center;
+  padding-top: 56px; padding-bottom: 82px;
+}
+
+/* ---- playbill ---- */
+.playbill {
+  position: relative; min-width: 0;
+  background: var(--cream); color: var(--ink);
+  border: var(--border); border-radius: 26px;
+  padding: 23px 26px 21px;
+  box-shadow: 11px 11px 0 var(--ink);
+}
+.playbill::before, .playbill::after {
+  content: ''; position: absolute; top: 58px;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--butter); border: 3px solid var(--ink);
+}
+.playbill::before { left: -16px; }
+.playbill::after { right: -16px; }
+.playbill-top {
+  display: flex; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap;
+  border-bottom: 2px dashed rgba(16, 24, 32, .3); padding-bottom: 11px;
+}
+.playbill-top .mono { font-size: 8.5px; opacity: .62; }
+.playbill-title {
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(2.55rem, 4.4vw, 3.6rem); text-transform: uppercase;
+  letter-spacing: .03em; line-height: .95; margin: 14px 0 5px;
+}
+.playbill-sub {
+  font-family: var(--font-serif); font-style: italic; font-size: 20px;
+  line-height: 1.25; color: rgba(16, 24, 32, .76);
+}
+.credit-list { margin: 14px 0 15px; }
+.credit-list > div {
+  display: grid; grid-template-columns: 152px minmax(0, 1fr);
+  gap: 10px; align-items: baseline;
+  padding: 8px 0; border-bottom: 1.5px dashed rgba(16, 24, 32, .22);
+}
+.credit-list dt {
+  font-family: var(--font-mono); font-weight: 700; font-size: 8.5px;
+  letter-spacing: .09em; text-transform: uppercase; opacity: .6;
+}
+.credit-list dd { margin: 0; font-weight: 700; font-size: 14.5px; line-height: 1.35; }
+.credit-list dd span {
+  font-family: var(--font-mono); font-weight: 400; font-size: 9.5px;
+  opacity: .62; margin-left: 5px; white-space: nowrap;
+}
+.credit-actions { display: flex; flex-wrap: wrap; gap: 11px; margin: 16px 0 13px; }
+.playbill-fine {
+  font-family: var(--font-mono); font-size: 8.5px; line-height: 1.7;
+  letter-spacing: .01em; color: rgba(16, 24, 32, .62);
+}
+.playbill-fine code {
+  background: rgba(16, 24, 32, .08); border-radius: 5px;
+  padding: 1px 5px; color: var(--ink);
+}
+
+/* ---- host stage ---- */
+.credits-stage { position: relative; height: 524px; min-width: 0; }
+.credits-sun {
+  position: absolute; top: 26px; left: 50%;
+  width: min(84%, 400px); aspect-ratio: 1;
+  translate: -50% 0; rotate: 0deg;
+  border-radius: 50%; border: 3px solid var(--ink);
+  background:
+    radial-gradient(circle at 36% 30%, rgba(255, 255, 255, .34), transparent 52%),
+    repeating-conic-gradient(from 0deg, #FF8466 0deg 9deg, var(--orange) 9deg 18deg);
+  box-shadow: 10px 10px 0 var(--ink);
+  animation: spinRot 70s linear infinite;
+}
+.credits-dots {
+  position: absolute; top: 20px; left: 50%;
+  width: min(84%, 400px); aspect-ratio: 1;
+  translate: -50% 0; border-radius: 50%;
+  background-image: radial-gradient(rgba(16, 24, 32, .6) 1.5px, transparent 1.6px);
+  background-size: 13px 13px;
+  mask-image: radial-gradient(circle, transparent 0 36%, #000 76%);
+  opacity: .25; pointer-events: none;
+}
+.credits-guide {
+  position: absolute; left: 0; right: 0; bottom: -6px; z-index: 3;
+  width: min(72%, 358px); margin-inline: auto;
+}
+.credits-bubble {
+  position: absolute; top: auto; bottom: calc(100% - 62px); left: -10px; z-index: 6;
+  width: 240px; min-height: 106px;
+  padding: 12px 14px; border-radius: 18px;
+  font-size: 13.5px; line-height: 1.45;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.speech-bubble.credits-bubble::after { right: 28px; bottom: -10px; width: 16px; height: 16px; }
+.credits-sign {
+  position: absolute; left: 0; right: 0; bottom: -28px; z-index: 4;
+  text-align: center; font-size: 12.5px; font-weight: 600;
+  color: rgba(16, 24, 32, .8);
+}
+.credits-sign .mono {
+  display: inline-block; vertical-align: 2px; margin-right: 6px;
+  background: var(--ink); color: var(--butter);
+  border-radius: 999px; padding: 4px 9px; font-size: 8px;
+}
+
+.credits .site-footer { background: var(--ink); color: var(--cream); }
