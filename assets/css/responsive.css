@@ -384,9 +384,11 @@
 /* ---------- coarse pointers: no hover lift stickiness ---------- */
 @media (hover: none) {
   .btn:hover, .story-btn:hover, .cast-card:hover, .channel-tab:hover, .eq-row:hover, .step-card:hover, .threshold-chips button:hover, .factcheck-btn:hover:not([disabled]) { transform: none; }
-  .story-btn:hover:not(.story-btn--main):not(.story-btn--exit) { background: transparent; color: var(--cream); border-color: rgba(255, 246, 228, .3); }
+  .story-btn:hover:not(.story-btn--main):not(.story-btn--exit):not(.story-btn--voice) { background: transparent; color: var(--cream); border-color: rgba(255, 246, 228, .3); }
   .story-btn--main:hover { background: var(--butter); color: var(--ink); }
   .story-btn--exit:hover { background: transparent; color: #FFB7A4; }
+  .story-btn--voice:hover:not([aria-pressed="true"]) { background: transparent; color: var(--cream); border-color: rgba(255, 246, 228, .3); }
+  .story-btn--voice[aria-pressed="true"]:hover { background: var(--cream); color: var(--ink); border-color: var(--cream); }
 }
 
 /* ---------- reduced motion ---------- */

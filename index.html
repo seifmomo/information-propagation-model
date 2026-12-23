@@ -25,24 +25,24 @@
   <link rel="preload" href="assets/fonts/space-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/img/guide-head.png" as="image" type="image/png">
   <script>document.documentElement.classList.add('js');</script>
-  <link rel="stylesheet" href="assets/css/base.css?v=2">
-  <link rel="stylesheet" href="assets/css/guide.css?v=2">
-  <link rel="stylesheet" href="assets/css/hero.css?v=2">
-  <link rel="stylesheet" href="assets/css/cast.css?v=2">
-  <link rel="stylesheet" href="assets/css/lab.css?v=2">
-  <link rel="stylesheet" href="assets/css/threshold.css?v=2">
-  <link rel="stylesheet" href="assets/css/evidence.css?v=2">
-  <link rel="stylesheet" href="assets/css/math.css?v=2">
-  <link rel="stylesheet" href="assets/css/credits.css?v=2">
-  <link rel="stylesheet" href="assets/css/story.css?v=2">
-  <link rel="stylesheet" href="assets/css/responsive.css?v=2">
-  <script src="assets/js/sim.js?v=2" defer></script>
-  <script src="assets/js/guide.js?v=2" defer></script>
-  <script src="assets/js/experiments.js?v=2" defer></script>
-  <script src="assets/js/lab.js?v=2" defer></script>
-  <script src="assets/js/solver.js?v=2" defer></script>
-  <script src="assets/js/story.js?v=2" defer></script>
-  <script src="assets/js/main.js?v=2" defer></script>
+  <link rel="stylesheet" href="assets/css/base.css?v=3">
+  <link rel="stylesheet" href="assets/css/guide.css?v=3">
+  <link rel="stylesheet" href="assets/css/hero.css?v=3">
+  <link rel="stylesheet" href="assets/css/cast.css?v=3">
+  <link rel="stylesheet" href="assets/css/lab.css?v=3">
+  <link rel="stylesheet" href="assets/css/threshold.css?v=3">
+  <link rel="stylesheet" href="assets/css/evidence.css?v=3">
+  <link rel="stylesheet" href="assets/css/math.css?v=3">
+  <link rel="stylesheet" href="assets/css/credits.css?v=3">
+  <link rel="stylesheet" href="assets/css/story.css?v=3">
+  <link rel="stylesheet" href="assets/css/responsive.css?v=3">
+  <script src="assets/js/sim.js?v=3" defer></script>
+  <script src="assets/js/guide.js?v=3" defer></script>
+  <script src="assets/js/experiments.js?v=3" defer></script>
+  <script src="assets/js/lab.js?v=3" defer></script>
+  <script src="assets/js/solver.js?v=3" defer></script>
+  <script src="assets/js/story.js?v=3" defer></script>
+  <script src="assets/js/main.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -105,7 +105,7 @@
           <p class="hero-lede">A viral meme, a whisper, a fake headline — they all travel by the same three rules. I'm <strong>Seif</strong>, your host, and this is the math of how information takes over a crowd. Stick around: you can run the outbreak yourself.</p>
           <div class="hero-actions">
             <a class="btn btn-butter btn-big" href="#lab"><span class="btn-play" aria-hidden="true">▶</span> Run the outbreak</a>
-            <button class="btn btn-orange btn-big btn-story" id="storyStart" type="button" title="Play the 60-second guided tour" aria-controls="storyBar"><span class="btn-play" aria-hidden="true">▶</span> Play the story <span class="btn-tag" aria-hidden="true">60s</span></button>
+            <button class="btn btn-orange btn-big btn-story" id="storyStart" type="button" title="Play the 2-minute guided tour with optional narration" aria-controls="storyBar"><span class="btn-play" aria-hidden="true">▶</span> Play the story <span class="btn-tag" aria-hidden="true">2 min</span></button>
             <a class="btn btn-ghost-cream btn-big" href="#cast">Meet the cast <span aria-hidden="true">↓</span></a>
           </div>
           <dl class="hero-meta">
@@ -781,6 +781,10 @@ sol = odeint(info_model, [<span class="c-num">9990</span>, <span class="c-num">1
         <button class="story-btn" id="storyPrev" type="button" aria-label="Previous chapter" title="Previous chapter">←</button>
         <button class="story-btn story-btn--main" id="storyToggle" type="button" aria-label="Pause story" title="Pause story">❚❚</button>
         <button class="story-btn" id="storyNext" type="button" aria-label="Next chapter" title="Next chapter">→</button>
+        <button class="story-btn story-btn--voice" id="storyVoice" type="button" aria-label="Voice narration" aria-pressed="false" title="Narration off — click to listen">
+          <svg class="ico-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 6h2.6L8.4 2.8v10.4L4.6 10H2z" fill="currentColor"/><path d="M11 6l4 4M15 6l-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <svg class="ico-on" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 6h2.6L8.4 2.8v10.4L4.6 10H2z" fill="currentColor"/><path d="M10.9 5.4a3.7 3.7 0 0 1 0 5.2M12.9 3.4a6.5 6.5 0 0 1 0 9.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
         <button class="story-btn story-btn--exit" id="storyExit" type="button" aria-label="Exit story" title="Exit story (Esc)">×</button>
       </div>
       <p class="story-line" id="storyLine" aria-live="polite"></p>

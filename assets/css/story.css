@@ -1,5 +1,5 @@
 /* ==========================================================================
-   THE SPREAD — guided story mode (opt-in 60-second tour bar)
+   THE SPREAD — guided story mode (opt-in narrated tour bar)
    Loaded after all section CSS and before responsive.css.
    ========================================================================== */
 
@@ -98,6 +98,18 @@ body.is-story { padding-bottom: 132px; }
 .story-btn--main:hover { background: var(--butter-deep); border-color: var(--butter-deep); color: var(--ink); }
 .story-btn--exit { border-color: rgba(255, 90, 54, .65); color: #FFB7A4; }
 .story-btn--exit:hover { background: var(--orange); border-color: var(--orange); color: var(--ink); }
+
+.story-btn--voice svg { display: block; width: 16px; height: 16px; flex: none; }
+.story-btn--voice .ico-on { display: none; }
+.story-btn--voice[aria-pressed="true"] .ico-on { display: block; }
+.story-btn--voice[aria-pressed="true"] .ico-off { display: none; }
+.story-btn--voice[aria-pressed="true"] {
+  background: var(--cream); color: var(--ink); border-color: var(--cream);
+}
+.story-btn--voice[aria-pressed="true"]:hover {
+  background: var(--butter); border-color: var(--butter); color: var(--ink);
+}
+.story-btn--voice.is-blocked { border-color: var(--orange); color: #FFB7A4; }
 
 .story-line {
   grid-area: line; margin: 2px 0 0; min-height: 2.9em;

@@ -19,9 +19,11 @@ information spread (the Ignorant–Spreader–Stifler model).
 `index.html` is a no-build, cartoon-hosted walkthrough of the project, driven by
 vanilla CSS and JavaScript:
 
-- **Play the story** — an opt-in ~60-second guided tour that scrolls the page
-  and drives the cast, lab, tipping-point dial, evidence channels and equations
-  (pause, step, replay, or press Esc to leave; respects reduced motion).
+- **Play the story** — an opt-in ~2-minute guided tour that scrolls the page
+  and drives the cast, lab, tipping-point dial, evidence channels and equations.
+  Optional voice-over is off by default (toggle it in the story bar; the choice
+  is remembered on that device) and its captions match the narration. Pause,
+  step, replay, or press Esc to leave; respects reduced motion.
 - **Meet the cast** — click through the Ignorant, Spreader, and Stifler puppets.
 - **Outbreak lab** — tune $\beta$ and $\gamma$, run the 10,000-person outbreak,
   drop a mid-run fact-check, or try a preset scenario. Hover, tap or use the
@@ -40,6 +42,10 @@ uses canvas and the page loads local fonts, so `file://` is not recommended):
 python -m http.server 8000
 # open http://localhost:8000/
 ```
+
+The optional story narration lives in `assets/audio/story/` (MP3 clips
+synthesized with `edge-tts`, voice `en-GB-OliverNeural`) and is only requested
+when a visitor turns narration on.
 
 ## Quick start
 
@@ -99,7 +105,8 @@ embedded equations at its own default size.
 | `data/summary.csv` | Peak spreaders, peak day, and reach for every run |
 | `requirements.txt` | NumPy, SciPy, Matplotlib, python-docx |
 | `index.html` | Interactive website ("The Spread") |
-| `assets/` | Website CSS, JavaScript, local fonts, images, and favicon |
+| `assets/` | Website CSS, JavaScript, local fonts, images, narration clips, and favicon |
+| `assets/audio/story/` | Guided-story narration clips (MP3) and `durations.json` |
 | `.nojekyll` | Tells GitHub Pages to serve the files verbatim |
 
 ## The model

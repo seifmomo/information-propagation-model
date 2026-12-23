@@ -1,7 +1,8 @@
 /* ==========================================================================
    THE SPREAD — guided story mode
-   An opt-in ~60 second narrated tour that scrolls the page and drives the
+   An opt-in ~2-minute guided tour that scrolls the page and drives the
    existing cast tabs, lab, R0 dial, SPREAD-TV channels and equation sheet.
+   Optional voice-over is off by default; captions match the spoken lines.
    Pause / prev / next / replay / exit (Esc); fully keyboard accessible;
    instant scrolling under prefers-reduced-motion.
    ========================================================================== */
@@ -12,6 +13,26 @@
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const pad2 = (n) => String(n).padStart(2, '0');
   const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* ---------------- narration clips ----------------
+     Durations in seconds, measured from assets/audio/story/*.mp3 and kept in
+     sync with assets/audio/story/durations.json. Each caption is the exact
+     text of its clip, so the story reads and sounds the same. */
+  const AUDIO_BASE = 'assets/audio/story/';
+  const VOICE_KEY = 'spread-story-voice';
+  const CLIP_LEN = {
+    '01-1': 6.22, '01-2': 3.38,
+    '02-1': 6.86, '02-2': 3.34, '02-3': 4.1,
+    '03-1': 7.34, '03-2': 6.5, '03-3': 5.23,
+    '04-1': 7.08, '04-2': 4.66, '04-3': 3.94, '04-4': 6.53,
+    '05-1': 6.72, '05-2': 3.82, '05-3': 3.94, '05-4': 6.22,
+    '06-1': 4.97, '06-2': 4.15, '06-3': 3.94, '06-4': 5.59, '06-5': 3.55,
+    '07-1': 8.16, '07-2': 5.21
+  };
+  const clipMs = (id) => Math.ceil((CLIP_LEN[id] || 0) * 1000);
+  const GAP = 320;   /* breathing room between two spoken lines */
+  const TAIL = 650;  /* pause after the last line before auto-advance */
+  const CUE_PAD = 160;
 
   const dom = {};
   let chapters = [];
@@ -26,6 +47,15 @@
   let rafId = 0;
   let lastFocus = null;
   let ready = false;
+
+  /* narration state (the Audio element is created lazily, only if needed) */
+  const audioSupported = typeof window.Audio !== 'undefined';
+  let audio = null;
+  let voiceOn = false;
+  let voiceLoaded = null;
+  let voiceBlocked = false;
+  let voicePlayPending = false;
+  let voiceLastSeek = 0;
 
   /* ---------------- page-driving helpers ---------------- */
   /* Scroll an element to the top of the safe area. Pending [data-reveal]
@@ -59,6 +89,19 @@
   function fitsRoom(el) {
     if (!el) return false;
     return el.getBoundingClientRect().height <= viewRoom();
+  }
+
+  /* on narrow screens the lab stage may not fit above the story bar together
+     with its (multi-line) speech bubble; if so, step the page to the guide */
+  function fitsLabStage() {
+    const arena = $('.lab-arena');
+    const bubble = $('#labBubble');
+    if (!arena || !bubble) return true;
+    const ar = arena.getBoundingClientRect();
+    const br = bubble.getBoundingClientRect();
+    /* the bubble is still typing out when this runs, so reserve three lines */
+    const reach = (br.top - ar.top) + Math.max(br.height, 112);
+    return reach <= viewRoom();
   }
 
   function scrollEvidence() {
@@ -119,57 +162,255 @@
 
   function labApi() { return window.Lab && window.Lab.api; }
 
-  function reachPct(r0) {
-    if (!window.SpreadSim || r0 <= 1) return 0;
-    return Math.round(window.SpreadSim.finalSize(r0) * 100);
+  /* ---------------- narration playback ---------------- */
+  function readVoicePref() {
+    try { return window.localStorage.getItem(VOICE_KEY) === '1'; } catch (err) { return false; }
+  }
+
+  function saveVoicePref(on) {
+    try { window.localStorage.setItem(VOICE_KEY, on ? '1' : '0'); } catch (err) { /* private mode etc. */ }
+  }
+
+  function updateVoiceUI() {
+    if (!dom.voice) return;
+    const on = voiceOn && !voiceBlocked;
+    dom.voice.setAttribute('aria-pressed', on ? 'true' : 'false');
+    dom.voice.classList.toggle('is-on', on);
+    dom.voice.classList.toggle('is-blocked', !!voiceBlocked);
+    let title;
+    if (!audioSupported) title = 'Narration is not supported in this browser';
+    else if (voiceBlocked) title = 'Narration could not start — click to retry';
+    else if (voiceOn) title = 'Narration on — click to mute';
+    else title = 'Narration off — click to listen';
+    dom.voice.title = title;
+  }
+
+  function getAudio() {
+    if (audio) return audio;
+    if (!audioSupported) return null;
+    audio = new Audio();
+    audio.preload = 'auto';
+    audio.addEventListener('loadedmetadata', () => {
+      if (!voiceOn || !audio) return;
+      const t = voiceCueNow();
+      if (t && t.id === voiceLoaded) startClipAt(audio, t.offset);
+    });
+    audio.addEventListener('canplay', () => {
+      if (voiceOn && audio && audio.paused) {
+        const t = voiceCueNow();
+        if (t && t.id === voiceLoaded) startClipAt(audio, t.offset);
+      }
+    });
+    audio.addEventListener('error', () => {
+      if (!voiceOn) return;
+      voiceBlocked = true;
+      voiceOn = false;
+      updateVoiceUI();
+    });
+    return audio;
+  }
+
+  /* seek to the timeline offset once, then start playback */
+  function startClipAt(a, offset) {
+    if (!a) return;
+    if (a.readyState >= 1) {
+      const dur = isFinite(a.duration) ? a.duration : (CLIP_LEN[voiceLoaded] || 0);
+      const want = clamp(offset, 0, Math.max(0, dur - 0.15));
+      if (Math.abs(a.currentTime - want) > 0.08) {
+        voiceLastSeek = performance.now();
+        try { a.currentTime = want; } catch (err) { /* ignore */ }
+      }
+    }
+    tryVoicePlay();
+  }
+
+  function haltVoice(clear) {
+    if (!audio) return;
+    try { audio.pause(); } catch (err) { /* ignore */ }
+    voicePlayPending = false;
+    if (clear) {
+      voiceLoaded = null;
+      voiceBlocked = false;
+      try { audio.removeAttribute('src'); audio.load(); } catch (err) { /* ignore */ }
+    }
+  }
+
+  /* which clip (if any) should be speaking at chapterElapsed */
+  function voiceCueNow() {
+    if (!voiceOn || !active || paused || completed) return null;
+    const ch = chapters[chapterIdx];
+    if (!ch || !ch.cues) return null;
+    for (let i = 0; i < ch.cues.length; i++) {
+      const cue = ch.cues[i];
+      const end = cue.at + clipMs(cue.id) + CUE_PAD;
+      if (chapterElapsed >= cue.at && chapterElapsed < end) {
+        return { id: cue.id, offset: Math.max(0, (chapterElapsed - cue.at) / 1000) };
+      }
+    }
+    return null;
+  }
+
+  function tryVoicePlay() {
+    if (!audio || voicePlayPending || voiceBlocked) return;
+    let p;
+    try { p = audio.play(); } catch (err) {
+      voiceBlocked = true;
+      voiceOn = false;
+      updateVoiceUI();
+      return;
+    }
+    if (p && typeof p.then === 'function') {
+      voicePlayPending = true;
+      p.then(() => { voicePlayPending = false; }).catch((err) => {
+        voicePlayPending = false;
+        if (err && err.name === 'AbortError') return;
+        if (err && err.name === 'NotAllowedError') {
+          voiceBlocked = true;
+          voiceOn = false;
+          updateVoiceUI();
+        }
+      });
+    }
+  }
+
+  function voiceSync() {
+    if (!audioSupported) return;
+    const target = voiceCueNow();
+    if (!voiceOn || !target) {
+      if (audio && !audio.paused) { try { audio.pause(); } catch (err) { /* ignore */ } }
+      return;
+    }
+    const a = getAudio();
+    if (!a) return;
+    if (voiceLoaded !== target.id) {
+      voiceLoaded = target.id;
+      voicePlayPending = false;
+      voiceBlocked = false;
+      try { a.pause(); } catch (err) { /* ignore */ }
+      a.src = AUDIO_BASE + target.id + '.mp3';
+      a.load();
+      if (a.readyState >= 1) startClipAt(a, target.offset);
+      else tryVoicePlay();  /* stay inside the click gesture so autoplay is allowed */
+      return;
+    }
+    if (a.readyState < 1) return;
+    if (a.ended || (a.duration && a.currentTime >= a.duration - 0.05)) return;
+    if (a.paused) {
+      if (Math.abs(a.currentTime - target.offset) > 0.8) {
+        voiceLastSeek = performance.now();
+        try { a.currentTime = target.offset; } catch (err) { /* ignore */ }
+      }
+      tryVoicePlay();
+    } else {
+      /* playback drifts at most a few frames; only correct a real desync,
+         never repeatedly while a seek is already settling */
+      const drift = a.currentTime - target.offset;
+      if (Math.abs(drift) > 1.0 && !a.seeking && performance.now() - voiceLastSeek > 2500) {
+        voiceLastSeek = performance.now();
+        try { a.currentTime = target.offset; } catch (err) { /* ignore */ }
+      }
+    }
+  }
+
+  function toggleVoice() {
+    if (!audioSupported) return;
+    voiceBlocked = false;
+    voiceOn = !voiceOn;
+    saveVoicePref(voiceOn);
+    updateVoiceUI();
+    if (!voiceOn) {
+      haltVoice(false);
+      return;
+    }
+    voiceSync();
   }
 
   /* ---------------- chapters ---------------- */
   function buildChapters() {
+    const d = clipMs;
+
+    const c1b1 = d('01-1') + GAP;
+    const c1Dur = c1b1 + d('01-2') + TAIL;
+
+    const c2b1 = d('02-1') + GAP;
+    const c2b2 = c2b1 + d('02-2') + GAP;
+    const c2Dur = c2b2 + d('02-3') + TAIL;
+
+    const c3b1 = d('03-1') + GAP;
+    const c3b2 = c3b1 + d('03-2') + 900;
+    const c3Dur = c3b2 + d('03-3') + TAIL;
+
+    const c4b1 = d('04-1') + GAP;
+    const c4b2 = c4b1 + d('04-2') + GAP;
+    const c4b3 = c4b2 + d('04-3') + GAP;
+    const c4Dur = c4b3 + d('04-4') + TAIL;
+
+    const c5b1 = d('05-1') + GAP;
+    const c5b2 = c5b1 + d('05-2') + GAP;
+    const c5b3 = c5b2 + d('05-3') + GAP;
+    const c5Dur = c5b3 + d('05-4') + TAIL;
+
+    const c6b1 = d('06-1') + GAP;
+    const c6b2 = c6b1 + d('06-2') + GAP;
+    const c6b3 = c6b2 + d('06-3') + GAP;
+    const c6b4 = c6b3 + d('06-4') + GAP;
+    const c6Dur = c6b4 + d('06-5') + TAIL;
+
+    const c7b1 = d('07-1') + GAP;
+    const c7Dur = c7b1 + d('07-2') + TAIL;
+
     return [
       {
         label: 'One rumour',
-        duration: 5500,
-        line: "One rumour, ten thousand minds, sixty days. I'm Seif — let me walk you through the whole model in under a minute.",
+        duration: c1Dur,
+        line: "Hi, I'm Seif. Watch one rumour sweep through ten thousand minds — and see the math behind it.",
+        clip: '01-1',
         enter() {
           scrollToEl('#top');
           sayHero('Welcome to The Spread! One rumour, ten thousand minds — let me show you how it travels.', 'wave');
         },
         beats: [
           {
-            at: 2900,
-            line: "Every mind sits in one of three states, and the whole story is just people moving between them.",
+            at: c1b1,
+            clip: '01-2',
+            line: "Every mind is Ignorant, a Spreader, or a Stifler.",
             run() { sayHero("First, the crowd. Every mind starts in one of three states — let's meet them.", 'point'); }
           }
         ]
       },
       {
         label: 'Meet the cast',
-        duration: 9500,
-        line: "Everyone starts Ignorant: 9,990 people who haven't heard a thing yet. Only ten seeds know the rumour.",
+        duration: c2Dur,
+        line: "Everyone starts Ignorant: 9,990 people who haven't heard a thing. Only ten seeds know the rumour.",
+        clip: '02-1',
         enter() {
           scrollToEl('.cast-stage-wrap');
           selectCast('s');
         },
         beats: [
           {
-            at: 3300,
-            line: "Ten Spreaders light the fuse. Each one creates β · S/N new spreaders per day — that's the engine of the outbreak.",
+            at: c2b1,
+            clip: '02-2',
+            line: "Spreaders share it, creating new spreaders every day.",
             run() { selectCast('i'); }
           },
           {
-            at: 6700,
-            line: "Spreaders lose interest at rate γ and retire as Stiflers. They still know the rumour — they just stopped sharing.",
+            at: c2b2,
+            clip: '02-3',
+            line: "Then they lose interest and become Stiflers — informed, but quiet.",
             run() { selectCast('r'); }
           }
         ]
       },
       {
         label: 'Run the outbreak',
-        duration: 10000,
-        line: "Back to baseline: β = 0.40, γ = 0.10, so R₀ = 4.00 — a major outbreak on the way.",
+        duration: c3Dur,
+        line: "Back to baseline: beta 0.4, gamma 0.1, so R-naught equals 4. Here comes the wave.",
+        clip: '03-1',
         enter() {
-          scrollToEl(reduceMotion ? '.lab-readout' : '.lab-arena');
+          if (reduceMotion) scrollToEl('.lab-readout');
+          else if (fitsLabStage()) scrollToEl('.lab-arena');
+          else scrollToEl('.lab-guide-top', 8);
           const L = labApi();
           if (!L) return;
           L.setDials(0.4, 0.1, {
@@ -177,91 +418,100 @@
             line: { pose: 'point', text: "Back to baseline: β = 0.40, γ = 0.10, so R₀ = 4.00. Ten seeds, ten thousand minds — here comes the wave." }
           });
           if (reduceMotion) {
-            L.jumpTo(60, { factCheckAt: 14.1, instant: true });
+            L.jumpTo(60, { factCheckAt: 15, instant: true });
           } else {
-            L.setSpeed(4);
-            L.jumpTo(10.5, { instant: true });
+            L.setSpeed(1);
+            L.jumpTo(3.5, { instant: true });
             L.run();
           }
         },
         beats: [
           {
-            at: 700,
-            line: "Now drop a fact-check mid-run: γ jumps from 0.10 to 0.50 and R₀ falls to 0.80 — watch the curve bend down.",
+            at: c3b1,
+            clip: '03-2',
+            line: "Fact-check mid-run: gamma jumps to 0.5, R-naught drops to 0.8 — watch the curve bend down.",
             run() {
               if (reduceMotion) return;
               const L = labApi();
-              if (L) L.dropFactCheck();
+              if (L) {
+                L.dropFactCheck();
+                L.setSpeed(4);
+              }
               scrollToEl('.lab-readout');
             }
           },
           {
-            at: 8700,
-            run() {
-              const L = labApi();
-              const st = L ? L.getState() : null;
-              const pct = st ? Math.round(st.R / 100) : 21;
-              setLine(`It bends the curve, but hundreds are already sharing by day 14: the outbreak still reaches about ${pct}% instead of 94%. Timing is everything.`);
-            }
+            at: c3b2,
+            clip: '03-3',
+            line: "It bends the curve, but not before the rumour has taken hold. Timing is everything."
           }
         ]
       },
       {
         label: 'The tipping point',
-        duration: 7800,
-        line: "R₀ = β / γ is the average number of new spreaders each spreader creates. At R₀ = 2.5, about 89% of the crowd eventually hears it.",
+        duration: c4Dur,
+        line: "R-naught is how many new spreaders each spreader creates. At 2.5, about 89% of the crowd hears it.",
+        clip: '04-1',
         enter() {
           scrollToEl('.dial-wrap', 48);
           setR0(2.5);
         },
         beats: [
           {
-            at: 1800,
-            line: "Nudge the dial to 0.95 — just below 1. Each spreader replaces fewer than one new spreader, so the chain fizzles out.",
+            at: c4b1,
+            clip: '04-2',
+            line: "Drop it to 0.95 — just below one — and the chain fizzles out.",
             run() { setR0(0.95); }
           },
           {
-            at: 3800,
-            line: "Cross to 1.05 and the knife-edge tips the other way: barely above 1, yet about 9% of the crowd still ends up hearing it.",
+            at: c4b2,
+            clip: '04-3',
+            line: "Cross to 1.05 and it tips over — but only barely.",
             run() { setR0(1.05); }
           },
           {
-            at: 5800,
-            line: "At baseline R₀ = 4, the final-size equation says 98% of the crowd hears it. Same three rules — only the ratio changed.",
+            at: c4b3,
+            clip: '04-4',
+            line: "At R-naught 4, 98% of the crowd hears it. Same three rules — only the ratio changed.",
             run() { setR0(4); }
           }
         ]
       },
       {
         label: 'The evidence',
-        duration: 10400,
-        line: "Five runs, one model. Double the spread rate to β = 0.80 and R₀ hits 8: fake news peaks at 6,152 spreaders on day 13 and reaches 99% of the crowd.",
+        duration: c5Dur,
+        line: "Double the spread rate and fake news peaks at 6,152 spreaders, reaching 99% of the crowd.",
+        clip: '05-1',
         enter() {
           scrollEvidence();
           selectChannel('fakenews', { silent: true, duration: 1500 });
         },
         beats: [
           {
-            at: 2600,
-            line: "Turn on the fact-check from day zero: γ rises to 0.50, R₀ drops to 0.80, and the chain dies after reaching just 49 people.",
+            at: c5b1,
+            clip: '05-2',
+            line: "A fact-check from day zero stops it at just 49 people.",
             run() { selectChannel('factcheck', { silent: true, duration: 1500 }); }
           },
           {
-            at: 5200,
-            line: "Lower the spread rate to 0.10 and R₀ = 0.50: this rumour fizzles out after only 20 people hear it.",
+            at: c5b2,
+            clip: '05-3',
+            line: "Slower spread still fizzles out — only 20 people ever hear it.",
             run() { selectChannel('dieout', { silent: true, duration: 1500 }); }
           },
           {
-            at: 7800,
-            line: "A slower ratio, R₀ = 3, still goes viral: 81% hear it within 60 days — and 94% within a year.",
+            at: c5b3,
+            clip: '05-4',
+            line: "R-naught equals 3 still goes viral: 81% hear it in 60 days, and 94% in a year.",
             run() { selectChannel('viral', { silent: true, duration: 1500 }); }
           }
         ]
       },
       {
         label: 'The math',
-        duration: 10000,
-        line: "The whole model is three equations. S only drains: dS/dt = −βSI/N — the fuel the rumour burns through.",
+        duration: c6Dur,
+        line: "Three equations run the show. S drains at minus beta S I over N.",
+        clip: '06-1',
         enter() {
           if (fitsRoom($('.math-grid'))) scrollToEl('.math-grid');
           else scrollToEl('.equation-sheet');
@@ -269,34 +519,39 @@
         },
         beats: [
           {
-            at: 2300,
-            line: "Spreaders are the main character: new ones arrive at βSI/N, while γI retire. The peak is the day those flows balance.",
+            at: c6b1,
+            clip: '06-2',
+            line: "Spreaders rise by beta S I over N, and fall by gamma I.",
             run() { selectEq('i'); }
           },
           {
-            at: 4600,
-            line: "Stiflers are the scoreboard: dR/dt = γI, and R at day 60 counts everyone the rumour ever reached.",
+            at: c6b2,
+            clip: '06-3',
+            line: "Stiflers accumulate at gamma I — everyone the rumour ever reached.",
             run() { selectEq('r'); }
           },
           {
-            at: 6900,
-            line: "To solve it numerically we used RK4. For contrast, Euler with a 1-day step drifts: it overshoots the peak and peaks late.",
+            at: c6b3,
+            clip: '06-4',
+            line: "We solved it with RK4. Euler at a one-day step overshoots the peak and peaks late.",
             run() {
               scrollToEl('#solverCard');
               setSolver('euler', 1);
             }
           },
           {
-            at: 8500,
-            line: "Switch to RK4 at the very same 1-day step and the curve lands right on top of the fine reference.",
+            at: c6b4,
+            clip: '06-5',
+            line: "RK4 at the same step lands right on the fine reference.",
             run() { setSolver('rk4', 1); }
           }
         ]
       },
       {
         label: 'That’s a wrap',
-        duration: 6200,
+        duration: c7Dur,
         line: "That's the show: three equations, one threshold, and a crowd that only spreads what we carry. Now go run your own outbreak — or read the report.",
+        clip: '07-1',
         enter() {
           scrollCredits();
           const guide = $('#guideCredits');
@@ -304,8 +559,9 @@
         },
         beats: [
           {
-            at: 3100,
-            line: "Thanks for watching. Remember: R₀ above 1, hold on to your megaphone — and check before you share.",
+            at: c7b1,
+            clip: '07-2',
+            line: "And remember: when R-naught is above one, hold on to your megaphone — and check before you share.",
             run() {
               const guide = $('#guideCredits');
               if (guide) guide.dataset.pose = 'shield';
@@ -380,6 +636,7 @@
     while (beatIdx < ch.beats.length && ch.beats[beatIdx].at <= chapterElapsed) {
       applyBeat(ch.beats[beatIdx++]);
     }
+    voiceSync();
     updateProgress();
     if (chapterElapsed >= ch.duration) {
       if (chapterIdx < chapters.length - 1) startChapter(chapterIdx + 1);
@@ -397,12 +654,14 @@
     chapterIdx = clamp(idx, 0, chapters.length - 1);
     chapterElapsed = 0;
     beatIdx = 0;
+    haltVoice(false);
     const ch = chapters[chapterIdx];
     if (dom.chapter) dom.chapter.textContent = `${pad2(chapterIdx + 1)} / ${pad2(chapters.length)} · ${ch.label}`;
     setLine(ch.line, true);
     updateProgress();
     updateControls();
     try { ch.enter(); } catch (err) { if (window.console) console.error(err); }
+    voiceSync();
     lastNow = performance.now();
     rafId = requestAnimationFrame(frame);
   }
@@ -411,6 +670,7 @@
     cancelAnimationFrame(rafId); rafId = 0;
     completed = true;
     paused = false;
+    haltVoice(true);
     if (dom.pausedTag) dom.pausedTag.hidden = true;
     if (dom.chapter) dom.chapter.textContent = `${pad2(chapters.length)} / ${pad2(chapters.length)} · Complete`;
     setLine("That's the show! Press ↻ to replay the tour, or × to explore on your own.", false);
@@ -425,8 +685,10 @@
     updateControls();
     if (paused) {
       cancelAnimationFrame(rafId); rafId = 0;
+      voiceSync();
     } else {
       lastNow = performance.now();
+      voiceSync();
       rafId = requestAnimationFrame(frame);
     }
   }
@@ -489,6 +751,7 @@
     completed = false;
     paused = false;
     cancelAnimationFrame(rafId); rafId = 0;
+    haltVoice(true);
     document.removeEventListener('keydown', onKeydown, true);
     document.body.classList.remove('is-story');
     document.documentElement.classList.remove('is-story');
@@ -518,16 +781,33 @@
     dom.toggle = $('#storyToggle');
     dom.next = $('#storyNext');
     dom.exit = $('#storyExit');
+    dom.voice = $('#storyVoice');
     if (!dom.prev || !dom.toggle || !dom.next || !dom.exit) return;
 
     chapters = buildChapters();
+    chapters.forEach((ch) => {
+      const cues = [];
+      if (ch.clip) cues.push({ id: ch.clip, at: 0 });
+      ch.beats.forEach((beat) => { if (beat.clip) cues.push({ id: beat.clip, at: beat.at }); });
+      ch.cues = cues.sort((a, b) => a.at - b.at);
+    });
     totalMs = chapters.reduce((sum, ch) => sum + ch.duration, 0) || 1;
+
+    voiceOn = readVoicePref();
+    if (!audioSupported) { voiceOn = false; voiceBlocked = true; }
+    updateVoiceUI();
 
     if (dom.startBtn) dom.startBtn.addEventListener('click', start);
     dom.prev.addEventListener('click', prev);
     dom.toggle.addEventListener('click', toggle);
     dom.next.addEventListener('click', next);
     dom.exit.addEventListener('click', exit);
+    if (dom.voice) dom.voice.addEventListener('click', toggleVoice);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && active && !paused && !completed) setPaused(true);
+    });
+    window.addEventListener('pagehide', () => { if (audio) { try { audio.pause(); } catch (err) { /* ignore */ } } });
 
     ready = true;
   }
@@ -539,6 +819,19 @@
     toggle,
     next,
     prev,
-    isActive() { return active; }
+    isActive() { return active; },
+    isVoiceOn() { return voiceOn; },
+    getVoiceState() {
+      return {
+        supported: audioSupported,
+        on: voiceOn,
+        blocked: voiceBlocked,
+        clip: voiceLoaded,
+        currentTime: audio ? Math.round(audio.currentTime * 100) / 100 : 0,
+        paused: audio ? audio.paused : true,
+        readyState: audio ? audio.readyState : 0,
+        duration: audio && isFinite(audio.duration) ? Math.round(audio.duration * 100) / 100 : 0
+      };
+    }
   };
 })();
