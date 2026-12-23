@@ -13,6 +13,9 @@
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* public programmatic controls, populated by the two initialisers below */
+  const api = {};
+
   /* ======================================================================
      PART 1 — THE TIPPING POINT (R0 dial + threshold curve)
      ====================================================================== */
@@ -303,6 +306,9 @@
     setR0(2.5, { silent: true });
     const firstLine = lineFor(current, current > 1 ? S.finalSize(current) : 0, peakFor(current));
     window.Guide.say(bubble, firstLine.text, { instant: true });
+
+    api.setR0 = (value, opts) => setR0(value, opts);
+    api.getR0 = () => current;
   }
 
   /* ======================================================================
@@ -329,7 +335,8 @@
 
     const els = {
       tvChannel: $('#tvChannel'), tvParams: $('#tvParams'), tvDay: $('#tvDay'), tvDaySmall: $('#tvDaySmall'),
-      trackFill: $('#tvTrackFill'), playhead: $('#tvPlayhead'), replay: $('#tvReplay'),
+      track: $('#tvTrack'), trackFill: $('#tvTrackFill'), playhead: $('#tvPlayhead'), replay: $('#tvReplay'),
+      valS: $('#tvValS'), valI: $('#tvValI'), valR: $('#tvValR'),
       evPeak: $('#evPeak'), evPeakSub: $('#evPeakSub'), evPeakDay: $('#evPeakDay'),
       evReach: $('#evReach'), evReachSub: $('#evReachSub'), evOutcome: $('#evOutcome'), evName: $('#evName')
     };
@@ -359,6 +366,7 @@
 
     let currentId = null;
     let playRaf = 0;
+    let autoArmed = true;
 
     function buildTvSvg(sc) {
       const d = sc.data;
@@ -388,12 +396,13 @@
         grid += `<line x1="${x}" y1="${T}" x2="${x}" y2="${Y(0).toFixed(1)}" stroke="rgba(255,246,228,.07)" stroke-width="1.2"/>`;
         grid += `<text x="${x}" y="${VB_H - 14}" text-anchor="middle" font-family="Space Mono, monospace" font-size="9.5" fill="rgba(255,246,228,.48)">Day ${day}</text>`;
       }
-      /* legend */
+      /* legend: sits in the top margin (left of the DAY overlay) so it never
+         sits on top of the curves or the 10k gridline */
       const legend = `
-        <g font-family="Space Mono, monospace" font-size="9.5" font-weight="700" letter-spacing=".5">
-          <circle cx="${VB_W - R - 232}" cy="${T + 4}" r="4.5" fill="#9FB6FF"/><text x="${VB_W - R - 222}" y="${T + 7.5}" fill="rgba(255,246,228,.72)">IGNORANT</text>
-          <circle cx="${VB_W - R - 148}" cy="${T + 4}" r="4.5" fill="#FF7A52"/><text x="${VB_W - R - 138}" y="${T + 7.5}" fill="rgba(255,246,228,.72)">SPREADER</text>
-          <circle cx="${VB_W - R - 68}" cy="${T + 4}" r="4.5" fill="#7FE3C0"/><text x="${VB_W - R - 58}" y="${T + 7.5}" fill="rgba(255,246,228,.72)">STIFLER</text>
+        <g transform="translate(-72 0)" font-family="Space Mono, monospace" font-size="9.5" font-weight="700" letter-spacing=".5">
+          <circle cx="${VB_W - R - 232}" cy="${T - 14}" r="4.5" fill="#9FB6FF"/><text x="${VB_W - R - 222}" y="${T - 10.5}" fill="rgba(255,246,228,.72)">IGNORANT</text>
+          <circle cx="${VB_W - R - 148}" cy="${T - 14}" r="4.5" fill="#FF7A52"/><text x="${VB_W - R - 138}" y="${T - 10.5}" fill="rgba(255,246,228,.72)">SPREADER</text>
+          <circle cx="${VB_W - R - 68}" cy="${T - 14}" r="4.5" fill="#7FE3C0"/><text x="${VB_W - R - 58}" y="${T - 10.5}" fill="rgba(255,246,228,.72)">STIFLER</text>
         </g>`;
 
       /* peak marker */
@@ -444,8 +453,18 @@
       return { S: lerp(d.S[i0], d.S[i1]), I: lerp(d.I[i0], d.I[i1]), R: lerp(d.R[i0], d.R[i1]) };
     }
 
-    function updatePlayhead(sc, day) {
+    function currentScenario() {
+      return S.SCENARIOS.find((s) => s.id === currentId) || S.SCENARIOS[0];
+    }
+
+    function stopReplay() {
+      cancelAnimationFrame(playRaf);
+      playRaf = 0;
+    }
+
+    function updatePlayhead(sc, rawDay) {
       const d = sc.data;
+      const day = clamp(rawDay, 0, 60);
       const s = sampleAt(d, day);
       const x = X(day);
       const play = $('#tvPlay', tvChart);
@@ -457,15 +476,22 @@
         if (c) { c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', Y(s[key]).toFixed(1)); }
       };
       setDot('#tvPlayS', 'S'); setDot('#tvPlayI', 'I'); setDot('#tvPlayR', 'R');
-      const progress = clamp(day / 60, 0, 1);
+      const progress = day / 60;
       els.trackFill.style.width = (progress * 100).toFixed(1) + '%';
       els.playhead.style.left = (progress * 100).toFixed(1) + '%';
       els.tvDay.textContent = day.toFixed(1);
       els.tvDaySmall.textContent = day.toFixed(1) + ' d';
+      if (els.valS) els.valS.textContent = fmt(s.S);
+      if (els.valI) els.valI.textContent = fmt(s.I);
+      if (els.valR) els.valR.textContent = fmt(s.R);
+      if (els.track) {
+        els.track.setAttribute('aria-valuenow', day.toFixed(1));
+        els.track.setAttribute('aria-valuetext', `Day ${day.toFixed(1)}: ${fmt(s.S)} ignorant, ${fmt(s.I)} spreaders, ${fmt(s.R)} stiflers.`);
+      }
     }
 
     function replay(sc, opts) {
-      cancelAnimationFrame(playRaf);
+      stopReplay();
       opts = opts || {};
       if (reduceMotion) {
         updatePlayhead(sc, 60);
@@ -477,15 +503,23 @@
         const p = clamp((now - start) / duration, 0, 1);
         updatePlayhead(sc, 60 * p);
         if (p < 1) playRaf = requestAnimationFrame(tick);
+        else playRaf = 0;
       };
       playRaf = requestAnimationFrame(tick);
+    }
+
+    function scrubTo(day) {
+      const sc = currentScenario();
+      if (!sc || !currentId) return;
+      stopReplay();
+      updatePlayhead(sc, clamp(Number(day) || 0, 0, 60));
     }
 
     function selectChannel(id, opts) {
       opts = opts || {};
       const sc = S.SCENARIOS.find((s) => s.id === id) || S.SCENARIOS[0];
       if (!sc) return;
-      cancelAnimationFrame(playRaf);
+      stopReplay();
       currentId = sc.id;
       const d = sc.data;
 
@@ -524,7 +558,7 @@
       guide.dataset.pose = sc.pose || 'point';
       window.Guide.say(bubble, sc.verdict, { instant: !!opts.silent });
 
-      if (opts.replay !== false) replay(sc);
+      if (opts.replay !== false) replay(sc, { duration: opts.duration, from: opts.from });
     }
 
     /* ---------- wiring ---------- */
@@ -557,6 +591,48 @@
       if (sc) { replay(sc); guide.dataset.pose = sc.pose || 'point'; window.Guide.say(bubble, sc.verdict); }
     });
 
+    /* scrubbable replay track: pointer drag + keyboard (slider semantics) */
+    if (els.track) {
+      let draggingTrack = false;
+      const dayFromEvent = (e) => {
+        const rect = els.track.getBoundingClientRect();
+        const ratio = clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+        return ratio * 60;
+      };
+      const scrubFromEvent = (e) => scrubTo(dayFromEvent(e));
+      els.track.addEventListener('pointerdown', (e) => {
+        draggingTrack = true;
+        if (els.track.setPointerCapture) {
+          try { els.track.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+        }
+        scrubFromEvent(e);
+        e.preventDefault();
+      });
+      els.track.addEventListener('pointermove', (e) => {
+        if (!draggingTrack) return;
+        scrubFromEvent(e);
+      });
+      const endDrag = () => { draggingTrack = false; };
+      els.track.addEventListener('pointerup', endDrag);
+      els.track.addEventListener('pointercancel', endDrag);
+      els.track.addEventListener('lostpointercapture', endDrag);
+      els.track.addEventListener('keydown', (e) => {
+        const cur = Number(els.track.getAttribute('aria-valuenow'));
+        const step = e.shiftKey ? 5 : 1;
+        let next = null;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = cur + step;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = cur - step;
+        else if (e.key === 'PageUp') next = cur + 10;
+        else if (e.key === 'PageDown') next = cur - 10;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = 60;
+        if (next !== null) {
+          e.preventDefault();
+          scrubTo(next);
+        }
+      });
+    }
+
     /* initial + auto-replay when the monitor first scrolls into view */
     selectChannel('baseline', { silent: true, replay: false });
     const tv = tvChart.closest('.tv');
@@ -565,6 +641,7 @@
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             io.disconnect();
+            if (!autoArmed) return;
             const sc = S.SCENARIOS.find((s) => s.id === currentId);
             if (sc) replay(sc, { duration: 2800 });
           }
@@ -572,12 +649,18 @@
       }, { threshold: 0.35 });
       io.observe(tv);
     }
+
+    api.selectChannel = (id, opts) => { autoArmed = false; selectChannel(id, opts); };
+    api.replay = (opts) => { const sc = currentScenario(); if (sc) replay(sc, opts); };
+    api.scrubTo = (day) => scrubTo(day);
+    api.getChannel = () => currentId;
   }
 
   window.Experiments = {
     init() {
       initThreshold();
       initEvidence();
-    }
+    },
+    api
   };
 })();

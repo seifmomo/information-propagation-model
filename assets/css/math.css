@@ -226,6 +226,79 @@
 .check-list li > span:last-child { font-size: 13px; line-height: 1.52; color: rgba(255, 246, 228, .76); }
 .check-list b { color: var(--cream); font-weight: 700; }
 
+/* ---- solver comparison (Euler vs RK4) ---- */
+.solver-card {
+  margin-top: 18px;
+  display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  gap: 20px 26px; align-items: center;
+  background: #13303C; color: var(--cream);
+  border: 2.5px solid rgba(255, 246, 228, .15); border-radius: 24px;
+  padding: 19px 20px 19px;
+  transition: border-color .22s;
+}
+.solver-card:hover { border-color: rgba(255, 214, 90, .45); }
+.solver-copy { min-width: 0; }
+.solver-kicker {
+  display: inline-block; font-size: 9px; font-weight: 700; letter-spacing: .12em;
+  color: var(--butter); margin-bottom: 4px;
+}
+.solver-copy h3 {
+  font-family: var(--font-display); font-weight: 400; font-size: 23px;
+  letter-spacing: .045em; text-transform: uppercase; line-height: 1.1;
+  margin: 0 0 7px;
+}
+.solver-copy > p { font-size: 13.5px; line-height: 1.58; color: rgba(255, 246, 228, .74); }
+.solver-copy > p i { font-family: var(--font-serif); font-size: 1.12em; color: var(--cream); }
+
+.solver-control-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 13px; }
+.solver-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.solver-row > .mono { font-size: 8.5px; letter-spacing: .09em; color: rgba(255, 246, 228, .48); min-width: 46px; }
+.solver-pills {
+  display: inline-flex; border: 2px solid rgba(255, 246, 228, .26);
+  border-radius: 999px; overflow: hidden;
+}
+.solver-pills button {
+  background: transparent; border: 0; padding: 6px 11px;
+  font-family: var(--font-mono); font-weight: 700; font-size: 9.5px;
+  letter-spacing: .04em; text-transform: uppercase; line-height: 1.2;
+  color: rgba(255, 246, 228, .76);
+  transition: background-color .15s, color .15s;
+}
+.solver-pills button:hover { color: var(--butter); }
+.solver-pills button.is-active { background: var(--butter); color: var(--ink); }
+.solver-note {
+  margin-top: 12px !important; padding-top: 10px;
+  border-top: 1.5px dashed rgba(255, 246, 228, .2);
+  font-size: 12.5px !important; line-height: 1.5 !important;
+  color: rgba(255, 246, 228, .68) !important;
+}
+.solver-viz { min-width: 0; }
+.solver-legend {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px;
+  font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .03em;
+  text-transform: uppercase; color: rgba(255, 246, 228, .6);
+}
+.solver-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.solver-legend b { color: var(--orange); font-weight: 700; }
+.solver-legend i { display: inline-block; width: 20px; height: 0; border-top: 2.5px solid; flex: none; }
+.solver-legend .sl-ref { border-color: #7FE3C0; border-top-style: dashed; }
+.solver-legend .sl-cur { border-color: #FF7A52; }
+#solverChart { width: 100%; height: auto; margin-top: 4px; overflow: visible; }
+.solver-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+.solver-stats > div {
+  background: rgba(255, 246, 228, .06);
+  border: 1.5px solid rgba(255, 246, 228, .18);
+  border-radius: 14px; padding: 8px 11px 9px; min-width: 0;
+}
+.solver-stats .mono { display: block; font-size: 8px; letter-spacing: .07em; color: var(--butter); white-space: nowrap; }
+.solver-stats strong {
+  display: block; font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(1.3rem, 2vw, 1.6rem); line-height: 1.05; letter-spacing: .02em;
+  margin-top: 3px; color: var(--cream); font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.solver-stats small { display: block; font-size: 10px; line-height: 1.35; color: rgba(255, 246, 228, .55); margin-top: 2px; }
+
 .limits {
   margin-top: 20px; display: flex; align-items: center; flex-wrap: wrap;
   gap: 8px 10px; padding: 15px 18px;

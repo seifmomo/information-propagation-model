@@ -19,12 +19,18 @@ information spread (the Ignorant–Spreader–Stifler model).
 `index.html` is a no-build, cartoon-hosted walkthrough of the project, driven by
 vanilla CSS and JavaScript:
 
+- **Play the story** — an opt-in ~60-second guided tour that scrolls the page
+  and drives the cast, lab, tipping-point dial, evidence channels and equations
+  (pause, step, replay, or press Esc to leave; respects reduced motion).
 - **Meet the cast** — click through the Ignorant, Spreader, and Stifler puppets.
 - **Outbreak lab** — tune $\beta$ and $\gamma$, run the 10,000-person outbreak,
-  drop a mid-run fact-check, or try a preset scenario.
+  drop a mid-run fact-check, or try a preset scenario. Hover, tap or use the
+  arrow keys on the live chart to read any recorded day.
 - **Tipping point** — drag $R_0$ and watch the outbreak switch at $R_0 = 1$.
-- **Evidence** — replay the five scenarios on a TV monitor and compare the score sheet.
-- **The math** — step through the three equations, the Euler update, and the code.
+- **Evidence** — replay the five scenarios on a TV monitor, scrub the replay
+  track with a pointer or the keyboard, and compare the score sheet.
+- **The math** — step through the three equations, the Euler update, the code,
+  and a bonus Euler-vs-RK4 solver comparison with adjustable step size.
 - **Credits** — author, instructor, and links to the report and source.
 
 To preview it locally, serve the project root with any static server (the lab

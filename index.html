@@ -25,21 +25,24 @@
   <link rel="preload" href="assets/fonts/space-grotesk-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/img/guide-head.png" as="image" type="image/png">
   <script>document.documentElement.classList.add('js');</script>
-  <link rel="stylesheet" href="assets/css/base.css?v=1">
-  <link rel="stylesheet" href="assets/css/guide.css?v=1">
-  <link rel="stylesheet" href="assets/css/hero.css?v=1">
-  <link rel="stylesheet" href="assets/css/cast.css?v=1">
-  <link rel="stylesheet" href="assets/css/lab.css?v=1">
-  <link rel="stylesheet" href="assets/css/threshold.css?v=1">
-  <link rel="stylesheet" href="assets/css/evidence.css?v=1">
-  <link rel="stylesheet" href="assets/css/math.css?v=1">
-  <link rel="stylesheet" href="assets/css/credits.css?v=1">
-  <link rel="stylesheet" href="assets/css/responsive.css?v=1">
-  <script src="assets/js/sim.js?v=1" defer></script>
-  <script src="assets/js/guide.js?v=1" defer></script>
-  <script src="assets/js/experiments.js?v=1" defer></script>
-  <script src="assets/js/lab.js?v=1" defer></script>
-  <script src="assets/js/main.js?v=1" defer></script>
+  <link rel="stylesheet" href="assets/css/base.css?v=2">
+  <link rel="stylesheet" href="assets/css/guide.css?v=2">
+  <link rel="stylesheet" href="assets/css/hero.css?v=2">
+  <link rel="stylesheet" href="assets/css/cast.css?v=2">
+  <link rel="stylesheet" href="assets/css/lab.css?v=2">
+  <link rel="stylesheet" href="assets/css/threshold.css?v=2">
+  <link rel="stylesheet" href="assets/css/evidence.css?v=2">
+  <link rel="stylesheet" href="assets/css/math.css?v=2">
+  <link rel="stylesheet" href="assets/css/credits.css?v=2">
+  <link rel="stylesheet" href="assets/css/story.css?v=2">
+  <link rel="stylesheet" href="assets/css/responsive.css?v=2">
+  <script src="assets/js/sim.js?v=2" defer></script>
+  <script src="assets/js/guide.js?v=2" defer></script>
+  <script src="assets/js/experiments.js?v=2" defer></script>
+  <script src="assets/js/lab.js?v=2" defer></script>
+  <script src="assets/js/solver.js?v=2" defer></script>
+  <script src="assets/js/story.js?v=2" defer></script>
+  <script src="assets/js/main.js?v=2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -102,6 +105,7 @@
           <p class="hero-lede">A viral meme, a whisper, a fake headline — they all travel by the same three rules. I'm <strong>Seif</strong>, your host, and this is the math of how information takes over a crowd. Stick around: you can run the outbreak yourself.</p>
           <div class="hero-actions">
             <a class="btn btn-butter btn-big" href="#lab"><span class="btn-play" aria-hidden="true">▶</span> Run the outbreak</a>
+            <button class="btn btn-orange btn-big btn-story" id="storyStart" type="button" title="Play the 60-second guided tour" aria-controls="storyBar"><span class="btn-play" aria-hidden="true">▶</span> Play the story <span class="btn-tag" aria-hidden="true">60s</span></button>
             <a class="btn btn-ghost-cream btn-big" href="#cast">Meet the cast <span aria-hidden="true">↓</span></a>
           </div>
           <dl class="hero-meta">
@@ -341,7 +345,13 @@
             </div>
             <div class="live-chart-wrap">
               <div class="chart-head"><span class="mono">Live curves · people vs day</span><span class="chart-legend" aria-hidden="true"><i class="cl-s"></i>S <i class="cl-i"></i>I <i class="cl-r"></i>R</span></div>
-              <svg id="labChart" class="line-chart" viewBox="0 0 720 230" role="img" aria-label="Live chart of Ignorant, Spreaders and Stiflers over 60 days."></svg>
+              <svg id="labChart" class="line-chart" viewBox="0 0 720 230" role="img" tabindex="0" aria-roledescription="interactive chart" aria-label="Live chart of Ignorant, Spreaders and Stiflers over 60 days. Hover, tap or use the arrow keys to read a day."></svg>
+              <div class="lab-chart-tip" id="labChartTip" hidden aria-hidden="true">
+                <b id="labTipDay">DAY 0.0</b>
+                <span><i class="cl-s"></i>S <b id="labTipS">9,990</b></span>
+                <span><i class="cl-i"></i>I <b id="labTipI">10</b></span>
+                <span><i class="cl-r"></i>R <b id="labTipR">0</b></span>
+              </div>
             </div>
           </div>
         </div>
@@ -465,12 +475,17 @@
               <div class="tv-screen">
                 <svg id="tvChart" class="line-chart" viewBox="0 0 760 360" role="img" aria-label="Experiment chart: Ignorant, Spreaders and Stiflers over 60 days."></svg>
                 <div class="tv-day"><span class="mono">DAY</span><b id="tvDay">60.0</b></div>
+                <div class="tv-values" aria-hidden="true">
+                  <span><i class="cl-s"></i>S <b id="tvValS">231</b></span>
+                  <span><i class="cl-i"></i>I <b id="tvValI">348</b></span>
+                  <span><i class="cl-r"></i>R <b id="tvValR">9,422</b></span>
+                </div>
               </div>
             </div>
             <div class="tv-under">
               <div class="tv-scrub">
                 <span class="mono">Replay</span>
-                <div class="tv-track" aria-hidden="true"><span id="tvTrackFill"></span><i id="tvPlayhead"></i></div>
+                <div class="tv-track" id="tvTrack" role="slider" tabindex="0" aria-label="Replay timeline. Drag or use the arrow keys to scrub the run." aria-valuemin="0" aria-valuemax="60" aria-valuenow="60" aria-valuetext="Day 60.0"><span id="tvTrackFill"></span><i id="tvPlayhead"></i></div>
                 <span class="mono tv-day-small" id="tvDaySmall">60.0 d</span>
               </div>
               <button class="btn btn-small btn-ink" id="tvReplay" type="button"><span aria-hidden="true">↻</span> Replay run</button>
@@ -638,6 +653,44 @@ sol = odeint(info_model, [<span class="c-num">9990</span>, <span class="c-num">1
           </article>
         </div>
 
+        <div class="solver-card" id="solverCard" data-reveal>
+          <div class="solver-copy">
+            <span class="solver-kicker mono">Bonus · solver check</span>
+            <h3>Euler vs RK4</h3>
+            <p>Both integrate the same three equations. Pick a method and a step size <i>h</i> — watch the orange curve drift away from the fine RK4 reference (dashed).</p>
+            <div class="solver-control-rows">
+              <div class="solver-row">
+                <span class="mono">Method</span>
+                <div class="solver-pills" role="group" aria-label="Integration method">
+                  <button type="button" data-method="euler" aria-pressed="true" class="is-active">Euler</button>
+                  <button type="button" data-method="rk4" aria-pressed="false">RK4</button>
+                </div>
+              </div>
+              <div class="solver-row">
+                <span class="mono">Step h</span>
+                <div class="solver-pills" role="group" aria-label="Step size in days">
+                  <button type="button" data-h="1" aria-pressed="true" class="is-active">1 d</button>
+                  <button type="button" data-h="0.5" aria-pressed="false">0.5 d</button>
+                  <button type="button" data-h="0.1" aria-pressed="false">0.1 d</button>
+                </div>
+              </div>
+            </div>
+            <p class="solver-note" id="solverNote"></p>
+          </div>
+          <div class="solver-viz">
+            <div class="solver-legend">
+              <span><i class="sl-ref"></i>RK4 reference · h = 0.01 d</span>
+              <span><i class="sl-cur"></i><b id="solverLegendCur">Euler · h = 1 d</b></span>
+            </div>
+            <svg id="solverChart" class="line-chart" viewBox="0 0 540 230" role="img" aria-label="Comparison of spreaders over time for Euler and the fine RK4 reference."></svg>
+            <div class="solver-stats">
+              <div><span class="mono">Peak day</span><strong id="solverPeakDay">30.0</strong><small id="solverRefDay">ref 27.2</small></div>
+              <div><span class="mono">Peak spreaders</span><strong id="solverPeak">4,242</strong><small>ref 4,037</small></div>
+              <div><span class="mono">Max error</span><strong id="solverErr">888</strong><small>people vs ref</small></div>
+            </div>
+          </div>
+        </div>
+
         <div class="limits" data-reveal>
           <span class="limits-label">The fine print</span>
           <span class="limit-chip">Perfectly mixed crowd</span>
@@ -710,6 +763,27 @@ sol = odeint(info_model, [<span class="c-num">9990</span>, <span class="c-num">1
     <div class="dock-bubble" id="dockBubble" aria-live="polite">
       <span id="dockText"></span>
       <button class="dock-close" id="dockClose" type="button" aria-label="Hide Seif's commentary">×</button>
+    </div>
+  </div>
+
+  <!-- ================= GUIDED STORY MODE ================= -->
+  <div class="story-bar" id="storyBar" role="region" aria-label="Guided story mode" tabindex="-1" hidden>
+    <div class="story-progress" aria-hidden="true"><span id="storyProgress"></span></div>
+    <div class="story-inner">
+      <div class="story-avatar" aria-hidden="true">
+        <img src="assets/img/guide-head.png" alt="" width="801" height="1035">
+      </div>
+      <div class="story-head">
+        <span class="story-chapter" id="storyChapter">01 / 07 · One rumour</span>
+        <span class="story-paused" id="storyPausedTag" hidden>Paused</span>
+      </div>
+      <div class="story-controls">
+        <button class="story-btn" id="storyPrev" type="button" aria-label="Previous chapter" title="Previous chapter">←</button>
+        <button class="story-btn story-btn--main" id="storyToggle" type="button" aria-label="Pause story" title="Pause story">❚❚</button>
+        <button class="story-btn" id="storyNext" type="button" aria-label="Next chapter" title="Next chapter">→</button>
+        <button class="story-btn story-btn--exit" id="storyExit" type="button" aria-label="Exit story" title="Exit story (Esc)">×</button>
+      </div>
+      <p class="story-line" id="storyLine" aria-live="polite"></p>
     </div>
   </div>
 

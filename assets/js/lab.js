@@ -116,7 +116,7 @@
         run: $('#labRun'), runIcon: $('#labRunIcon'), runLabel: $('#labRunLabel'), reset: $('#labReset'),
         speedBtns: $$('.speed-group button'), factcheck: $('#labFactCheck'),
         s: $('#labS'), spct: $('#labSPct'), i: $('#labI'), ipct: $('#labIPct'), r: $('#labR'), rpct: $('#labRPct'),
-        chart: $('#labChart')
+        chart: $('#labChart'), tip: $('#labChartTip'), tipDay: $('#labTipDay'), tipS: $('#labTipS'), tipI: $('#labTipI'), tipR: $('#labTipR')
       };
       const fcTextB = el.factcheck.querySelector('.fc-text b');
       const fcTextSmall = el.factcheck.querySelector('.fc-text small');
@@ -269,7 +269,140 @@
           <path d="${pR}" fill="none" stroke="#7FE3C0" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
           <path d="${pI}" fill="none" stroke="#FF7A52" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
           ${dots}`;
+        drawHoverOverlay();
       }
+
+      /* ---------------- chart hover / scrub readout ---------------- */
+      const chartWrap = el.chart.closest('.live-chart-wrap');
+      let liveRegion = null;
+      if (chartWrap) {
+        liveRegion = document.createElement('span');
+        liveRegion.className = 'sr-only';
+        liveRegion.id = 'labChartLive';
+        liveRegion.setAttribute('aria-live', 'polite');
+        chartWrap.appendChild(liveRegion);
+      }
+      let hoverDay = null;
+      let chartPressing = false;
+
+      function maxSampleDay() {
+        const t = state.t;
+        return t.length ? t[t.length - 1] : 0;
+      }
+
+      function sampleHistory(day) {
+        const t = state.t, hs = state.hS, iv = state.hI, rv = state.hR;
+        const n = t.length;
+        if (n === 0) return { day: 0, S: S0, I: I0, R: 0 };
+        const d = clamp(day, 0, t[n - 1]);
+        let a = 0, b = n - 1;
+        while (b - a > 1) {
+          const mid = (a + b) >> 1;
+          if (t[mid] <= d) a = mid; else b = mid;
+        }
+        const span = t[b] - t[a];
+        const f = span > 1e-9 ? (d - t[a]) / span : 0;
+        return {
+          day: d,
+          S: hs[a] + (hs[b] - hs[a]) * f,
+          I: iv[a] + (iv[b] - iv[a]) * f,
+          R: rv[a] + (rv[b] - rv[a]) * f
+        };
+      }
+
+      function drawHoverOverlay() {
+        const prev = $('#labHover', el.chart);
+        if (prev) prev.remove();
+        if (hoverDay == null || state.t.length < 2) return;
+        const d = sampleHistory(hoverDay);
+        const x = cx(d.day);
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('id', 'labHover');
+        g.setAttribute('pointer-events', 'none');
+        g.innerHTML = `
+          <line x1="${x.toFixed(1)}" y1="${CT}" x2="${x.toFixed(1)}" y2="${cy(0).toFixed(1)}" stroke="rgba(255,246,228,.55)" stroke-width="1.4" stroke-dasharray="4 4"/>
+          <circle cx="${x.toFixed(1)}" cy="${cy(d.S).toFixed(1)}" r="4.4" fill="#9FB6FF" stroke="#0E2029" stroke-width="2"/>
+          <circle cx="${x.toFixed(1)}" cy="${cy(d.R).toFixed(1)}" r="4.2" fill="#7FE3C0" stroke="#0E2029" stroke-width="2"/>
+          <circle cx="${x.toFixed(1)}" cy="${cy(d.I).toFixed(1)}" r="5" fill="#FF7A52" stroke="#0E2029" stroke-width="2.2"/>`;
+        el.chart.appendChild(g);
+      }
+
+      function hideHover() {
+        hoverDay = null;
+        if (el.tip) el.tip.hidden = true;
+        if (el.chart) {
+          const prev = $('#labHover', el.chart);
+          if (prev) prev.remove();
+        }
+      }
+
+      function showHover(day, announce) {
+        if (!el.tip || state.t.length < 2) { hideHover(); return; }
+        const maxDay = maxSampleDay();
+        hoverDay = clamp(Number(day) || 0, 0, maxDay);
+        const d = sampleHistory(hoverDay);
+        el.tipDay.textContent = `DAY ${d.day.toFixed(1)}`;
+        el.tipS.textContent = fmt(d.S);
+        el.tipI.textContent = fmt(d.I);
+        el.tipR.textContent = fmt(d.R);
+        el.tip.hidden = false;
+        drawHoverOverlay();
+        if (chartWrap) {
+          const svgRect = el.chart.getBoundingClientRect();
+          const wrapRect = chartWrap.getBoundingClientRect();
+          const xFrac = cx(hoverDay) / 720;
+          let left = (svgRect.left - wrapRect.left) + xFrac * svgRect.width;
+          const half = el.tip.offsetWidth / 2;
+          left = clamp(left, half + 8, Math.max(half + 8, wrapRect.width - half - 8));
+          el.tip.style.left = left.toFixed(1) + 'px';
+        }
+        if (announce && liveRegion) {
+          liveRegion.textContent = `Day ${d.day.toFixed(1)}: ${fmt(d.S)} ignorant, ${fmt(d.I)} spreaders, ${fmt(d.R)} stiflers.`;
+        }
+      }
+
+      const dayFromClientX = (clientX) => {
+        const rect = el.chart.getBoundingClientRect();
+        const sx = ((clientX - rect.left) / Math.max(1, rect.width)) * 720;
+        return ((sx - CL) / CW) * DAYS;
+      };
+
+      el.chart.addEventListener('pointerdown', (e) => {
+        chartPressing = true;
+        if (el.chart.setPointerCapture) {
+          try { el.chart.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+        }
+        showHover(dayFromClientX(e.clientX), true);
+      });
+      el.chart.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' && !chartPressing) return;
+        showHover(dayFromClientX(e.clientX), false);
+      });
+      el.chart.addEventListener('pointerleave', () => { if (!chartPressing) hideHover(); });
+      el.chart.addEventListener('pointerup', (e) => {
+        chartPressing = false;
+        if (e.pointerType !== 'mouse') hideHover();
+        else showHover(dayFromClientX(e.clientX), true);
+      });
+      el.chart.addEventListener('pointercancel', () => { chartPressing = false; hideHover(); });
+      el.chart.addEventListener('focus', () => {
+        if (hoverDay == null) showHover(maxSampleDay(), true);
+      });
+      el.chart.addEventListener('blur', () => { if (!chartPressing) hideHover(); });
+      el.chart.addEventListener('keydown', (e) => {
+        const maxDay = maxSampleDay();
+        const step = e.shiftKey ? 5 : 1;
+        let next = null;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = (hoverDay == null ? maxDay : hoverDay) - step;
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = (hoverDay == null ? maxDay : hoverDay) + step;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = maxDay;
+        else if (e.key === 'Escape') { hideHover(); return; }
+        else return;
+        e.preventDefault();
+        if (state.t.length < 2) return;
+        showHover(next, true);
+      });
 
       /* ---------------- UI helpers ---------------- */
       const padDay = (d) => d.toFixed(1).padStart(4, '0');
@@ -376,6 +509,7 @@
         state.peakI = I0; state.peakDay = 0;
         state.factChecked = false; state.factCheckDay = null;
         state.sampleIdx = 0; state.t = [0]; state.hS = [S0]; state.hI = [I0]; state.hR = [0];
+        hideHover();
         resetDots();
         el.treatment.hidden = true;
         el.prompt.classList.remove('is-hidden');
@@ -545,6 +679,154 @@
         talk(line, 0);
       }
 
+      /* ---------------- scripted / programmatic jumps ---------------- */
+      function jumpToDay(rawTarget, opts) {
+        opts = opts || {};
+        const target = clamp(Number(rawTarget) || 0, 0, DAYS);
+        cancelAnimationFrame(raf); raf = 0;
+        state.running = false; state.finished = false; state.started = target > 0;
+        state.day = 0; state.S = S0; state.I = I0; state.R = 0;
+        state.peakI = I0; state.peakDay = 0;
+        state.factChecked = false; state.factCheckDay = null;
+        state.sampleIdx = 0; state.t = [0]; state.hS = [S0]; state.hI = [I0]; state.hR = [0];
+        resetDots();
+        hideHover();
+        el.treatment.hidden = true;
+        el.prompt.classList.add('is-hidden');
+
+        let fcDone = false;
+        const applyFc = () => {
+          if (fcDone) return;
+          fcDone = true;
+          const oldGamma = state.gamma;
+          const newGamma = r2(Math.min(0.8, oldGamma + 0.4));
+          if (newGamma === oldGamma) return;
+          state.gamma = newGamma;
+          state.factChecked = true;
+          state.factCheckDay = state.day;
+          el.treatment.hidden = false;
+          el.treatmentText.textContent = `γ ${oldGamma.toFixed(2)} → ${newGamma.toFixed(2)} on day ${state.day.toFixed(1)}`;
+        };
+
+        const fcAt = opts.factCheckAt == null ? null : clamp(Number(opts.factCheckAt), 0, target);
+        if (fcAt != null && fcAt <= 1e-9) applyFc();
+        while (state.day < target - 1e-10) {
+          if (fcAt != null && !fcDone && state.day >= fcAt - 1e-9) applyFc();
+          const h = Math.min(0.01, target - state.day);
+          const next = rk4(state.S, state.I, state.R, h);
+          state.S = next[0]; state.I = next[1]; state.R = next[2];
+          state.day += h;
+          if (state.I > state.peakI) { state.peakI = state.I; state.peakDay = state.day; }
+          recordSample(state.day);
+        }
+        state.day = target;
+        if (fcAt != null && !fcDone && target >= fcAt - 1e-9) applyFc();
+
+        updateDialUI();
+        syncFactCheckUI();
+        if (target >= DAYS - 1e-7) {
+          state.day = DAYS;
+          const lastT = state.t[state.t.length - 1];
+          if (lastT < DAYS - 1e-9) { state.t.push(DAYS); state.hS.push(state.S); state.hI.push(state.I); state.hR.push(state.R); }
+          finishRun();
+          return;
+        }
+        if (target > 0) {
+          updateBadge('Spreading…', 'live');
+          setStatus('LIVE', true);
+          setRunButton('running');
+        } else {
+          updateBadge('Awaiting signal', 'ready');
+          setStatus('READY', false);
+          setRunButton('idle');
+          el.prompt.classList.remove('is-hidden');
+        }
+        updateDots();
+        renderDots();
+        updateReadout();
+        drawChart(true);
+        if (opts.line) talk(opts.line, 0, !!opts.instant);
+      }
+
+      const PRESET_LINES = {
+        baseline: { pose: 'point', text: 'Back to the baseline: β = 0.40, γ = 0.10, so R₀ = 4.00. Ten seeds, sixty days — let\'s see the wave.' },
+        fakenews: { pose: 'panic', text: 'Fake news mode: β doubled to 0.80. R₀ = 8.00! This one is going to hit like a freight train.' },
+        factcheck: { pose: 'shield', text: 'Fact-check preset: γ raised to 0.50, so R₀ = 0.80. The counter-rumour machine starves it before it spreads.' },
+        dieout: { pose: 'chill', text: 'Tiny spread, short attention: β = 0.10, γ = 0.20, R₀ = 0.50. Watch this one fizzle out.' },
+        viral: { pose: 'shout', text: 'Same model, different ratio: β = 0.30, γ = 0.10, R₀ = 3.00. Slower than baseline, but it still goes viral.' }
+      };
+
+      /* ---------------- public programmatic API (used by guided story) ---------------- */
+      window.Lab.api = {
+        setDials(beta, gamma, opts) {
+          opts = opts || {};
+          if (beta != null) state.beta = r2(clamp(Number(beta), 0.05, 1));
+          if (gamma != null) state.gamma = r2(clamp(Number(gamma), 0.05, 0.8));
+          updateDialUI();
+          const line = opts.line || introLine(r0Now());
+          resetSim({
+            start: opts.start !== false,
+            line,
+            guidePose: opts.pose || line.pose,
+            instant: !!opts.instant
+          });
+        },
+        setPreset(id, opts) {
+          opts = opts || {};
+          const btn = el.presets.find((p) => p.dataset.preset === id);
+          if (!btn) return;
+          state.beta = r2(Number(btn.dataset.beta));
+          state.gamma = r2(Number(btn.dataset.gamma));
+          updateDialUI();
+          const line = opts.line || PRESET_LINES[id] || introLine(r0Now());
+          resetSim({
+            start: opts.start !== false,
+            line,
+            guidePose: opts.pose || line.pose,
+            instant: !!opts.instant
+          });
+        },
+        setSpeed(n) {
+          const sp = Number(n);
+          if (!sp) return;
+          state.speed = sp;
+          el.speedBtns.forEach((b) => b.classList.toggle('is-active', Number(b.dataset.speed) === sp));
+        },
+        run() {
+          if (state.running) return;
+          if (state.finished) {
+            const line = introLine(r0Now());
+            resetSim({ start: true, line, guidePose: line.pose, instant: true });
+            return;
+          }
+          if (!state.started) {
+            const line = introLine(r0Now());
+            el.guide.dataset.pose = line.pose;
+            window.Guide.say(el.bubble, line.text, { instant: true });
+            startSim(true);
+            return;
+          }
+          startSim(false);
+        },
+        pause() { pauseSim(); },
+        reset() {
+          const line = { pose: 'idle', text: 'Fresh crowd, ten new seeds, day zero. Ready when you are.' };
+          resetSim({ line, guidePose: 'idle', instant: false });
+        },
+        dropFactCheck() { dropFactCheck(); },
+        jumpTo(day, opts) { jumpToDay(day, opts); },
+        getState() {
+          return {
+            beta: state.beta, gamma: state.gamma, speed: state.speed,
+            running: state.running, finished: state.finished, started: state.started,
+            day: state.day, S: state.S, I: state.I, R: state.R,
+            peakI: state.peakI, peakDay: state.peakDay,
+            factChecked: state.factChecked, factCheckDay: state.factCheckDay,
+            r0: r0Now()
+          };
+        }
+      };
+
       /* ---------------- wiring ---------------- */
       function applyDials(fresh) {
         updateDialUI();
@@ -565,14 +847,7 @@
           state.beta = r2(Number(btn.dataset.beta));
           state.gamma = r2(Number(btn.dataset.gamma));
           const line = introLine(r0Now());
-          const presetLines = {
-            baseline: { pose: 'point', text: 'Back to the baseline: β = 0.40, γ = 0.10, so R₀ = 4.00. Ten seeds, sixty days — let\'s see the wave.' },
-            fakenews: { pose: 'panic', text: 'Fake news mode: β doubled to 0.80. R₀ = 8.00! This one is going to hit like a freight train.' },
-            factcheck: { pose: 'shield', text: 'Fact-check preset: γ raised to 0.50, so R₀ = 0.80. The counter-rumour machine starves it before it spreads.' },
-            dieout: { pose: 'chill', text: 'Tiny spread, short attention: β = 0.10, γ = 0.20, R₀ = 0.50. Watch this one fizzle out.' },
-            viral: { pose: 'shout', text: 'Same model, different ratio: β = 0.30, γ = 0.10, R₀ = 3.00. Slower than baseline, but it still goes viral.' }
-          };
-          const line2 = presetLines[btn.dataset.preset] || line;
+          const line2 = PRESET_LINES[btn.dataset.preset] || line;
           resetSim({ start: true, line: line2, guidePose: line2.pose });
         });
       });

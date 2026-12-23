@@ -1,0 +1,113 @@
+/* ==========================================================================
+   THE SPREAD — guided story mode (opt-in 60-second tour bar)
+   Loaded after all section CSS and before responsive.css.
+   ========================================================================== */
+
+html.is-story { scroll-padding-bottom: 156px; }
+body.is-story { padding-bottom: 132px; }
+.is-story .guide-dock { opacity: 0 !important; visibility: hidden; pointer-events: none; }
+.is-story .guide-dock > * { pointer-events: none; }
+
+.story-bar {
+  position: fixed; left: 50%; bottom: 18px; z-index: 140;
+  width: min(960px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  background: var(--ink); color: var(--cream);
+  border: 3px solid var(--ink); border-radius: 24px;
+  box-shadow: 6px 6px 0 var(--orange), 0 20px 44px rgba(0, 0, 0, .3);
+  padding: 16px 16px 14px;
+  overflow: hidden;
+  animation: storyBarIn .34s var(--ease-out);
+}
+.story-bar[hidden] { display: none; }
+.story-bar:focus { outline: none; }
+.story-bar:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
+
+@keyframes storyBarIn {
+  from { opacity: 0; transform: translate(-50%, 18px) scale(.985); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.story-progress {
+  position: absolute; left: 0; right: 0; top: 0; height: 4px;
+  background: rgba(255, 246, 228, .12);
+}
+#storyProgress {
+  display: block; height: 100%; width: 0;
+  background: linear-gradient(90deg, var(--butter), var(--orange));
+}
+
+.story-inner {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  grid-template-areas: "avatar head controls" "avatar line line";
+  align-items: center; gap: 4px 13px;
+}
+.story-avatar {
+  grid-area: avatar; width: 46px; height: 46px; align-self: start;
+  border-radius: 50%; overflow: hidden; background: var(--butter);
+  border: 2px solid rgba(255, 246, 228, .8);
+  box-shadow: 3px 3px 0 var(--orange);
+}
+.story-avatar img {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 12%;
+  transform: scale(1.28) translateY(6%);
+}
+
+.story-head {
+  grid-area: head; display: flex; align-items: center; gap: 8px;
+  flex-wrap: wrap; min-width: 0;
+}
+.story-chapter {
+  font-family: var(--font-mono); font-weight: 700; font-size: 9.5px;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--butter);
+  line-height: 1.3;
+}
+.story-paused {
+  font-family: var(--font-mono); font-weight: 700; font-size: 8px;
+  letter-spacing: .08em; text-transform: uppercase; line-height: 1.2;
+  padding: 3px 7px; border-radius: 99px;
+  background: var(--orange); color: var(--ink);
+}
+.story-paused[hidden] { display: none; }
+
+.story-controls {
+  grid-area: controls; display: flex; align-items: center; gap: 6px;
+  justify-self: end;
+}
+.story-btn {
+  width: 34px; height: 34px; padding: 0; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; border: 2px solid rgba(255, 246, 228, .3);
+  background: transparent; color: var(--cream);
+  font-family: var(--font-mono); font-size: 12px; font-weight: 700; line-height: 1;
+  cursor: pointer;
+  transition: background-color .16s, color .16s, border-color .16s, transform .16s var(--ease-out), opacity .16s;
+}
+.story-btn:hover { background: var(--cream); color: var(--ink); border-color: var(--cream); transform: translateY(-1px); }
+.story-btn:active { transform: scale(.94); }
+.story-btn:focus-visible { outline: 3px solid var(--butter); outline-offset: 2px; }
+.story-btn[disabled] { opacity: .28; cursor: not-allowed; transform: none; }
+.story-btn[disabled]:hover { background: transparent; color: var(--cream); border-color: rgba(255, 246, 228, .3); }
+.story-btn--main {
+  width: 38px; height: 38px;
+  background: var(--butter); color: var(--ink); border-color: var(--butter);
+  font-size: 11px;
+}
+.story-btn--main:hover { background: var(--butter-deep); border-color: var(--butter-deep); color: var(--ink); }
+.story-btn--exit { border-color: rgba(255, 90, 54, .65); color: #FFB7A4; }
+.story-btn--exit:hover { background: var(--orange); border-color: var(--orange); color: var(--ink); }
+
+.story-line {
+  grid-area: line; margin: 2px 0 0; min-height: 2.9em;
+  font-size: 14px; font-weight: 500; line-height: 1.45;
+  color: rgba(255, 246, 228, .88);
+}
+.story-line.is-swap { animation: storyLineIn .3s var(--ease-out); }
+@keyframes storyLineIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.btn-story .btn-play { font-size: 9px; }

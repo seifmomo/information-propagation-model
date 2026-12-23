@@ -10,6 +10,9 @@
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* small programmatic hooks so the guided story can drive page widgets */
+  const pageApi = {};
+
   function restartClass(el, cls) {
     if (!el) return;
     el.classList.remove(cls);
@@ -167,6 +170,7 @@
     });
 
     selectCast('s', { silent: true });
+    pageApi.selectCast = selectCast;
   }
 
   /* ======================================================================
@@ -234,6 +238,7 @@
     });
 
     selectEq('s', { silent: true });
+    pageApi.selectEq = selectEq;
 
     /* copy code */
     const copyBtn = $('#copyCode');
@@ -478,6 +483,7 @@
      BOOT
      ====================================================================== */
   function init() {
+    window.Page = pageApi;
     initHeader();
     window.Guide.mountAll(document);
     initHosts();
@@ -486,6 +492,8 @@
     initConfetti();
     if (window.Experiments && window.Experiments.init) window.Experiments.init();
     if (window.Lab && window.Lab.init) window.Lab.init();
+    if (window.Solver && window.Solver.init) window.Solver.init();
+    if (window.Story && window.Story.init) window.Story.init();
     initReveal();
     initScroll();
   }

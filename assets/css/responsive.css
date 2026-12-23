@@ -265,6 +265,7 @@
   .tv-params { margin-left: 0; width: 100%; }
   .tv-day { top: 10px; right: 12px; }
   .tv-day b { font-size: 21px; }
+  .tv-values { padding: 0 10px 5px; gap: 4px 12px; font-size: 8.5px; }
   .tv-under { padding: 10px 2px 3px; }
   .tv-scrub { min-width: 0; flex: 1 1 100%; }
   .tv-under .btn { margin-left: auto; }
@@ -305,6 +306,11 @@
   .code-block { font-size: 10.5px; padding: 12px 11px; }
   .limits { padding: 13px 13px; border-radius: 18px; }
   .limits-note { margin-left: 0; width: 100%; font-size: 16px; }
+  .solver-card { grid-template-columns: 1fr; padding: 16px 14px; border-radius: 20px; gap: 16px; }
+  .solver-copy h3 { font-size: 21px; }
+  .solver-stats { gap: 6px; }
+  .solver-stats > div { padding: 7px 9px 8px; border-radius: 12px; }
+  .solver-stats strong { font-size: clamp(1.15rem, 4.6vw, 1.45rem); }
 
   /* credits */
   .playbill { padding: 17px 16px 16px; border-radius: 22px; box-shadow: 7px 7px 0 var(--ink); }
@@ -327,6 +333,24 @@
   .guide-dock { right: 12px; bottom: 12px; }
   .dock-avatar { width: 54px; height: 54px; }
   .dock-bubble { max-width: 248px; font-size: 12.5px; padding: 10px 32px 10px 12px; }
+
+  /* guided story */
+  body.is-story { padding-bottom: 160px; }
+  .story-bar {
+    bottom: 10px; width: calc(100vw - 20px);
+    padding: 13px 12px 11px; border-radius: 20px;
+    box-shadow: 4px 4px 0 var(--orange), 0 14px 30px rgba(0, 0, 0, .28);
+  }
+  .story-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "head controls" "line line";
+    gap: 6px 8px;
+  }
+  .story-avatar { display: none; }
+  .story-controls { gap: 5px; }
+  .story-btn { width: 32px; height: 32px; font-size: 11px; }
+  .story-btn--main { width: 36px; height: 36px; }
+  .story-line { font-size: 13px; }
 }
 
 /* ---------- small phones ---------- */
@@ -347,11 +371,22 @@
   .stat-label { gap: 4px; }
   .dial-readout strong { font-size: 48px; }
   .code-block { font-size: 10px; }
+  .solver-stats strong { font-size: 1.15rem; }
+  .solver-stats small { font-size: 9px; }
+  .tv-values { gap: 4px 9px; }
+  .story-chapter { font-size: 8.5px; letter-spacing: .07em; }
+  .story-controls { gap: 4px; }
+  .story-btn { width: 30px; height: 30px; }
+  .story-btn--main { width: 33px; height: 33px; }
+  .story-line { font-size: 12.5px; }
 }
 
 /* ---------- coarse pointers: no hover lift stickiness ---------- */
 @media (hover: none) {
-  .btn:hover, .cast-card:hover, .channel-tab:hover, .eq-row:hover, .step-card:hover, .threshold-chips button:hover, .factcheck-btn:hover:not([disabled]) { transform: none; }
+  .btn:hover, .story-btn:hover, .cast-card:hover, .channel-tab:hover, .eq-row:hover, .step-card:hover, .threshold-chips button:hover, .factcheck-btn:hover:not([disabled]) { transform: none; }
+  .story-btn:hover:not(.story-btn--main):not(.story-btn--exit) { background: transparent; color: var(--cream); border-color: rgba(255, 246, 228, .3); }
+  .story-btn--main:hover { background: var(--butter); color: var(--ink); }
+  .story-btn--exit:hover { background: transparent; color: #FFB7A4; }
 }
 
 /* ---------- reduced motion ---------- */
